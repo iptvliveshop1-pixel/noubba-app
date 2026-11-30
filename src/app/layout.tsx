@@ -1,14 +1,15 @@
-import type { Metadata, Viewport } from 'next'
-import { Inter } from 'next/font/google'
-import './globals.css'
-import { Toaster } from 'react-hot-toast'
-import { Analytics } from '@vercel/analytics/react'
+import type { Metadata, Viewport } from 'next';
+import { Inter } from 'next/font/google';
+import './globals.css';
+import { Toaster } from 'react-hot-toast';
+import { Analytics } from '@vercel/analytics/react';
 
-const inter = Inter({ subsets: ['latin'] })
+const inter = Inter({ subsets: ['latin'] });
 
 export const metadata: Metadata = {
-  title: 'Noubba | File d\'attente intelligente',
-  description: 'Le 1er système de file d\'attente intelligent au Maroc',
+  title: 'Noubba | Online Booking & Smart Queue System',
+  description:
+    'WhatsApp-first online booking and live digital queue system for salons, clinics, studios, and local businesses.',
   manifest: '/manifest.json',
   appleWebApp: {
     capable: true,
@@ -18,19 +19,19 @@ export const metadata: Metadata = {
   other: {
     google: 'notranslate',
   },
-}
+};
 
 export const viewport: Viewport = {
   themeColor: '#0f172a',
   width: 'device-width',
   initialScale: 1,
   maximumScale: 1,
-}
+};
 
 export default function RootLayout({
   children,
 }: {
-  children: React.ReactNode
+  children: React.ReactNode;
 }) {
   return (
     <html lang="fr" translate="no" className="notranslate">
@@ -58,5 +59,5 @@ export default function RootLayout({
         />
       </body>
     </html>
-  )
+  );
 }

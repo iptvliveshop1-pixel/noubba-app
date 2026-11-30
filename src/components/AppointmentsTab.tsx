@@ -110,6 +110,7 @@ const translations = {
     settingsBtn: 'Settings',
     settingsTitle: 'Booking Settings',
     slugLabel: 'Custom Link (slug)',
+    ownerPhoneLabel: 'Business WhatsApp Number (receives bookings)',
     currencyLabel: 'Currency',
     countryCodeLabel: 'WhatsApp Country Code',
     intervalLabel: 'Slot Interval',
@@ -201,6 +202,7 @@ export default function AppointmentsTab({
 
   // Barber booking config
   const [slug, setSlug] = useState('');
+  const [ownerPhone, setOwnerPhone] = useState('');
   const [currency, setCurrency] = useState('DH');
   const [countryCode, setCountryCode] = useState('212');
   const [slotInterval, setSlotInterval] = useState(30);
@@ -228,12 +230,13 @@ export default function AppointmentsTab({
   const fetchBookingSettings = useCallback(async () => {
     const { data } = await supabase
       .from('barbers')
-      .select('slug, currency, country_code, slot_interval_minutes')
+      .select('slug, owner_phone, currency, country_code, slot_interval_minutes')
       .eq('id', barberId)
       .maybeSingle();
 
     if (data) {
       setSlug(data.slug || barberId);
+      setOwnerPhone(data.owner_phone || '');
       setCurrency(data.currency || 'DH');
       setCountryCode(data.country_code || '212');
       setSlotInterval(data.slot_interval_minutes || 30);
@@ -314,6 +317,7 @@ export default function AppointmentsTab({
       .from('barbers')
       .update({
         slug: cleanedSlug,
+        owner_phone: ownerPhone.trim() || null,
         currency: currency.trim() || 'DH',
         country_code: countryCode.replace(/\D/g, '') || '212',
         slot_interval_minutes: Number(slotInterval) || 30,
@@ -526,8 +530,7 @@ export default function AppointmentsTab({
         <div className="bg-slate-900/90 border border-slate-800 rounded-2xl px-3.5 py-2.5 text-xs font-mono text-amber-300 truncate mb-3.5">
           {bookingUrl}
         </div>
-
-        <div className="grid grid-cols-3 gap-2">
+            <div className="grid grid-cols-3 gap-2">
           <button
             onClick={handleCopyLink}
             className="py-2.5 px-3 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs flex items-center justify-center gap-1.5 transition-all active:scale-95"
@@ -574,6 +577,18 @@ export default function AppointmentsTab({
                 type="text"
                 value={slug}
                 onChange={(e) => setSlug(e.target.value)}
+                className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white text-xs font-mono focus:border-amber-400 outline-none"
+              />
+            </div>
+            <div>
+              <label className="block text-[11px] text-slate-400 font-bold mb-1">
+                {lang === 'fr' ? 'WhatsApp Pro (réservations)' : 'Business WhatsApp Number'}
+              </label>
+              <input
+                type="tel"
+                value={ownerPhone}
+                onChange={(e) => setOwnerPhone(e.target.value)}
+                placeholder="06 00 00 00 00"
                 className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white text-xs font-mono focus:border-amber-400 outline-none"
               />
             </div>

@@ -58,12 +58,12 @@ const translations = {
     payOnArrival: 'Paiement sur place • Sans acompte',
     seeOnMap: 'Voir sur la carte',
     walkInLink: "File d'attente en direct",
-    step1: '1. Choisissez une prestation',
-    step2: '2. Avec qui ? (Optionnel)',
-    step3: '3. Date et créneau disponible',
-    step4: '4. Vos coordonnées',
+    stepService: 'Choisissez une prestation',
+    stepStaff: 'Avec qui ? (Optionnel)',
+    stepDate: 'Date et créneau disponible',
+    stepDetails: 'Vos coordonnées',
+    defaultServiceName: 'Rendez-vous standard',
     firstAvailable: 'Premier disponible',
-    noServices: 'Aucune prestation configurée pour le moment.',
     closedDay: 'Fermé ce jour-là',
     noSlots: 'Aucun créneau disponible pour cette date.',
     fullName: 'Nom complet',
@@ -75,19 +75,19 @@ const translations = {
     confirmBtn: 'Confirmer le rendez-vous',
     booking: 'Réservation en cours...',
     min: 'min',
-    errSelectService: 'Veuillez choisir une prestation.',
     errSelectSlot: 'Veuillez sélectionner un créneau horaire.',
     errName: 'Veuillez entrer votre nom.',
     errPhone: 'Veuillez entrer un numéro de téléphone valide.',
     errSlotTaken: 'Ce créneau vient d’être réservé. Veuillez en choisir un autre.',
     errGeneric: 'Une erreur est survenue. Veuillez réessayer.',
     confirmedTitle: 'Rendez-vous réservé !',
-    confirmedSubtitle: 'Votre créneau est bloqué. Cliquez ci-dessous pour envoyer votre confirmation sur WhatsApp.',
+    confirmedSubtitle:
+      'Votre créneau est bloqué. Cliquez ci-dessous pour envoyer votre confirmation sur WhatsApp.',
     bookingCodeLabel: 'Code de réservation',
     sendWhatsappBtn: 'Confirmer sur WhatsApp',
     addToCalendarBtn: 'Ajouter à Google Agenda',
     bookAnother: 'Prendre un autre rendez-vous',
-    today: "Auj.",
+    today: 'Auj.',
     waHeader: 'Bonjour, je viens de réserver un créneau :',
     waCode: 'Code',
     waService: 'Prestation',
@@ -106,12 +106,12 @@ const translations = {
     payOnArrival: 'Pay on Arrival • No Deposit',
     seeOnMap: 'View on map',
     walkInLink: 'Live walk-in queue',
-    step1: '1. Select a Service',
-    step2: '2. Choose Staff (Optional)',
-    step3: '3. Pick Date & Available Time',
-    step4: '4. Your Details',
+    stepService: 'Select a Service',
+    stepStaff: 'Choose Staff (Optional)',
+    stepDate: 'Pick Date & Available Time',
+    stepDetails: 'Your Details',
+    defaultServiceName: 'Standard Appointment',
     firstAvailable: 'First Available',
-    noServices: 'No services have been configured yet.',
     closedDay: 'Closed on this day',
     noSlots: 'No available time slots for this date.',
     fullName: 'Full Name',
@@ -123,14 +123,14 @@ const translations = {
     confirmBtn: 'Confirm Appointment',
     booking: 'Locking your slot...',
     min: 'min',
-    errSelectService: 'Please select a service first.',
     errSelectSlot: 'Please pick an available time slot.',
     errName: 'Please enter your name.',
     errPhone: 'Please enter a valid phone number.',
     errSlotTaken: 'That slot was just taken. Please pick another time.',
     errGeneric: 'Something went wrong. Please try again.',
     confirmedTitle: 'Appointment Locked!',
-    confirmedSubtitle: 'Your time slot is reserved. Tap below to send your confirmation on WhatsApp.',
+    confirmedSubtitle:
+      'Your time slot is reserved. Tap below to send your confirmation on WhatsApp.',
     bookingCodeLabel: 'Booking Code',
     sendWhatsappBtn: 'Send Confirmation on WhatsApp',
     addToCalendarBtn: 'Add to Google Calendar',
@@ -203,7 +203,6 @@ export default function PublicBookingPage() {
 
   const [confirmedBooking, setConfirmedBooking] = useState<any>(null);
 
-  // Initialize language (?lang=en|fr takes priority over localStorage) & saved guest contact
   useEffect(() => {
     if (typeof window === 'undefined') return;
     const urlLang = new URLSearchParams(window.location.search).get('lang');
@@ -227,7 +226,6 @@ export default function PublicBookingPage() {
     localStorage.setItem('noubba_lang', next);
   };
 
-  // Load business, services, and staff
   useEffect(() => {
     const loadBusiness = async () => {
       setIsLoading(true);
@@ -244,7 +242,6 @@ export default function PublicBookingPage() {
           .maybeSingle();
         barberData = data;
       } else {
-        // 1) Try direct slug match
         const { data: bySlug } = await supabase
           .from('barbers')
           .select('*')
@@ -253,7 +250,6 @@ export default function PublicBookingPage() {
 
         barberData = bySlug;
 
-        // 2) Fallback to shop_name slug match
         if (!barberData) {
           const target = toSlug(rawSlug);
           const { data: approved } = await supabase
@@ -310,16 +306,14 @@ export default function PublicBookingPage() {
     if (rawSlug) loadBusiness();
   }, [rawSlug]);
 
-  // Fetch active appointments for the selected date
+  // Privacy-safe RPC fetch (only returns taken time windows, zero PII)
   const fetchDayAppointments = useCallback(async () => {
     if (!barber?.id || !selectedDate) return;
     setIsLoadingSlots(true);
-    const { data } = await supabase
-      .from('appointments')
-      .select('id, staff_id, start_time, end_time, status')
-      .eq('barber_id', barber.id)
-      .eq('appointment_date', selectedDate)
-      .in('status', ['pending', 'confirmed', 'checked_in', 'blocked']);
+    const { data } = await supabase.rpc('get_booked_slots', {
+      p_barber_id: barber.id,
+      p_appointment_date: selectedDate,
+    });
 
     setBookedAppointments(data || []);
     setIsLoadingSlots(false);
@@ -329,7 +323,6 @@ export default function PublicBookingPage() {
     fetchDayAppointments();
   }, [fetchDayAppointments]);
 
-  // Build next 14 days strip
   const upcomingDays = useMemo(() => {
     const hoursConfig = barber?.working_hours || DEFAULT_WORKING_HOURS;
     const list = [];
@@ -356,7 +349,6 @@ export default function PublicBookingPage() {
     [services, selectedServiceId]
   );
 
-  // Compute available time slots dynamically
   const availableSlots = useMemo(() => {
     if (!barber || !selectedDate) return { isClosed: false, slots: [] as string[] };
 
@@ -386,7 +378,6 @@ export default function PublicBookingPage() {
       if (isToday && start < minTodayMinutes) continue;
       const end = start + duration;
 
-      // Find all overlapping active appointments
       const overlapping = bookedAppointments.filter((a) => {
         const aStart = timeToMinutes(String(a.start_time).slice(0, 5));
         const aEnd = timeToMinutes(String(a.end_time).slice(0, 5));
@@ -395,12 +386,10 @@ export default function PublicBookingPage() {
 
       let isBlocked = false;
       if (selectedStaffId) {
-        // Blocked if this staff member is busy OR there is a shop-wide block (staff_id === null)
         isBlocked = overlapping.some(
           (a) => a.staff_id === null || a.staff_id === selectedStaffId
         );
       } else if (staffMembers.length > 1) {
-        // Blocked if there is a shop-wide block OR all staff members are booked in this window
         const hasShopWide = overlapping.some((a) => a.staff_id === null);
         const busyStaffIds = new Set(overlapping.map((a) => a.staff_id).filter(Boolean));
         isBlocked = hasShopWide || busyStaffIds.size >= totalStaff;
@@ -416,7 +405,6 @@ export default function PublicBookingPage() {
     return { isClosed: false, slots };
   }, [barber, selectedDate, selectedService, selectedStaffId, staffMembers, bookedAppointments]);
 
-  // Clear selected slot if it is no longer available
   useEffect(() => {
     if (selectedSlot && !availableSlots.slots.includes(selectedSlot)) {
       setSelectedSlot(null);
@@ -426,10 +414,6 @@ export default function PublicBookingPage() {
   const handleConfirmBooking = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!barber) return;
-    if (!selectedService) {
-      toast.error(t.errSelectService);
-      return;
-    }
     if (!selectedSlot) {
       toast.error(t.errSelectSlot);
       return;
@@ -451,14 +435,14 @@ export default function PublicBookingPage() {
     const { data, error } = await supabase.rpc('create_appointment_atomic', {
       p_barber_id: barber.id,
       p_staff_id: selectedStaffId,
-      p_service_id: selectedService.id,
+      p_service_id: selectedService?.id || null,
       p_customer_id: null,
       p_customer_name: customerName.trim(),
       p_customer_phone: customerPhone.trim(),
       p_appointment_date: selectedDate,
       p_start_time: `${selectedSlot}:00`,
-      p_duration_minutes: Number(selectedService.duration_minutes || 30),
-      p_price_snapshot: Number(selectedService.price_dh || 0),
+      p_duration_minutes: Number(selectedService?.duration_minutes || 30),
+      p_price_snapshot: Number(selectedService?.price_dh || 0),
       p_notes: notes.trim() || null,
       p_status: 'pending',
     });
@@ -480,14 +464,13 @@ export default function PublicBookingPage() {
 
     setConfirmedBooking({
       ...data,
-      serviceName: selectedService.service_name,
+      serviceName: selectedService?.service_name || t.defaultServiceName,
       staffName,
       currency: barber.currency || 'DH',
     });
     fetchDayAppointments();
   };
 
-  // Build WhatsApp & Google Calendar URLs for confirmed booking
   const buildWhatsAppUrl = () => {
     if (!confirmedBooking || !barber) return '#';
     const ownerWa = formatWhatsAppPhone(barber.owner_phone || '', barber.country_code || '212');
@@ -498,14 +481,17 @@ export default function PublicBookingPage() {
       `• ${t.waStaff}: ${confirmedBooking.staffName}`,
       `• ${t.waDate}: ${confirmedBooking.appointment_date}`,
       `• ${t.waTime}: ${String(confirmedBooking.start_time).slice(0, 5)}`,
-      `• ${t.waPrice}: ${confirmedBooking.price_snapshot} ${confirmedBooking.currency}`,
-      `• ${t.waClient}: ${confirmedBooking.customer_name} (${confirmedBooking.customer_phone})`,
     ];
+    if (Number(confirmedBooking.price_snapshot) > 0) {
+      lines.push(`• ${t.waPrice}: ${confirmedBooking.price_snapshot} ${confirmedBooking.currency}`);
+    }
+    lines.push(
+      `• ${t.waClient}: ${confirmedBooking.customer_name} (${confirmedBooking.customer_phone})`
+    );
     if (confirmedBooking.notes) {
       lines.push(`• ${t.waNote}: ${confirmedBooking.notes}`);
     }
-    const text = encodeURIComponent(lines.join('\n'));
-    return `https://wa.me/${ownerWa}?text=${text}`;
+    return `https://wa.me/${ownerWa}?text=${encodeURIComponent(lines.join('\n'))}`;
   };
 
   const buildGoogleCalendarUrl = () => {
@@ -514,9 +500,7 @@ export default function PublicBookingPage() {
     const startCompact = String(confirmedBooking.start_time).slice(0, 5).replace(':', '') + '00';
     const endCompact = String(confirmedBooking.end_time).slice(0, 5).replace(':', '') + '00';
     const title = encodeURIComponent(`${confirmedBooking.serviceName} — ${barber.shop_name}`);
-    const details = encodeURIComponent(
-      `${t.waCode}: #${confirmedBooking.booking_code}\n${t.waPrice}: ${confirmedBooking.price_snapshot} ${confirmedBooking.currency}`
-    );
+    const details = encodeURIComponent(`${t.waCode}: #${confirmedBooking.booking_code}`);
     const location = encodeURIComponent(barber.location || barber.shop_name);
     return `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${title}&dates=${dateCompact}T${startCompact}/${dateCompact}T${endCompact}&details=${details}&location=${location}`;
   };
@@ -545,7 +529,13 @@ export default function PublicBookingPage() {
 
   const currency = barber.currency || 'DH';
 
-  // SUCCESS / WHATSAPP CONFIRMATION VIEW
+  // Dynamic step numbers so sections never skip numbers
+  let stepCounter = 0;
+  const serviceStepNum = services.length > 0 ? ++stepCounter : 0;
+  const staffStepNum = staffMembers.length > 0 ? ++stepCounter : 0;
+  const dateStepNum = ++stepCounter;
+  const detailsStepNum = ++stepCounter;
+
   if (confirmedBooking) {
     return (
       <div className="min-h-[100dvh] bg-zinc-50 flex items-center justify-center p-4 font-sans">
@@ -579,12 +569,14 @@ export default function PublicBookingPage() {
                 {String(confirmedBooking.end_time).slice(0, 5)}
               </span>
             </div>
-            <div className="flex justify-between">
-              <span className="text-zinc-500">{t.waPrice}</span>
-              <span className="font-black text-zinc-950">
-                {confirmedBooking.price_snapshot} {confirmedBooking.currency}
-              </span>
-            </div>
+            {Number(confirmedBooking.price_snapshot) > 0 && (
+              <div className="flex justify-between">
+                <span className="text-zinc-500">{t.waPrice}</span>
+                <span className="font-black text-zinc-950">
+                  {confirmedBooking.price_snapshot} {confirmedBooking.currency}
+                </span>
+              </div>
+            )}
           </div>
 
           <div className="mt-6 space-y-3">
@@ -627,7 +619,6 @@ export default function PublicBookingPage() {
     );
   }
 
-  // MAIN BOOKING FLOW
   return (
     <div className="min-h-[100dvh] bg-zinc-50 font-sans pb-16">
       {/* DARK HEADER */}
@@ -678,19 +669,16 @@ export default function PublicBookingPage() {
         </div>
       </header>
 
-      {/* FORM CONTAINER */}
       <main className="max-w-lg mx-auto px-4 -mt-7 relative z-20 space-y-5">
         <form onSubmit={handleConfirmBooking} className="space-y-5">
-          {/* STEP 1: SERVICES */}
-          <section className="bg-white rounded-3xl shadow-sm border border-zinc-200/80 p-5">
-            <h2 className="text-sm font-black text-zinc-900 uppercase tracking-wider mb-3.5 flex items-center gap-2">
-              <Sparkles className="w-4 h-4 text-amber-500" />
-              {t.step1}
-            </h2>
+          {/* SERVICES (ONLY SHOWN WHEN SHOP HAS SERVICES) */}
+          {services.length > 0 && (
+            <section className="bg-white rounded-3xl shadow-sm border border-zinc-200/80 p-5">
+              <h2 className="text-sm font-black text-zinc-900 uppercase tracking-wider mb-3.5 flex items-center gap-2">
+                <Sparkles className="w-4 h-4 text-amber-500" />
+                {serviceStepNum}. {t.stepService}
+              </h2>
 
-            {services.length === 0 ? (
-              <p className="text-sm text-zinc-500 py-2">{t.noServices}</p>
-            ) : (
               <div className="space-y-2.5">
                 {services.map((svc) => {
                   const active = selectedServiceId === svc.id;
@@ -732,15 +720,15 @@ export default function PublicBookingPage() {
                   );
                 })}
               </div>
-            )}
-          </section>
+            </section>
+          )}
 
-          {/* STEP 2: STAFF (ONLY SHOWN IF SHOP HAS STAFF) */}
+          {/* STAFF (ONLY SHOWN IF SHOP HAS STAFF) */}
           {staffMembers.length > 0 && (
             <section className="bg-white rounded-3xl shadow-sm border border-zinc-200/80 p-5">
               <h2 className="text-sm font-black text-zinc-900 uppercase tracking-wider mb-3.5 flex items-center gap-2">
                 <User className="w-4 h-4 text-amber-500" />
-                {t.step2}
+                {staffStepNum}. {t.stepStaff}
               </h2>
               <div className="flex flex-wrap gap-2">
                 <button
@@ -772,14 +760,13 @@ export default function PublicBookingPage() {
             </section>
           )}
 
-          {/* STEP 3: DATE & TIME SLOTS */}
+          {/* DATE & TIME SLOTS */}
           <section className="bg-white rounded-3xl shadow-sm border border-zinc-200/80 p-5">
             <h2 className="text-sm font-black text-zinc-900 uppercase tracking-wider mb-3.5 flex items-center gap-2">
               <Calendar className="w-4 h-4 text-amber-500" />
-              {t.step3}
+              {dateStepNum}. {t.stepDate}
             </h2>
 
-            {/* 14-day horizontal scroller */}
             <div className="flex gap-2 overflow-x-auto pb-2 -mx-1 px-1">
               {upcomingDays.map((day) => {
                 const active = selectedDate === day.dateStr;
@@ -811,7 +798,6 @@ export default function PublicBookingPage() {
               })}
             </div>
 
-            {/* Time Slots Grid */}
             <div className="mt-4">
               {isLoadingSlots ? (
                 <div className="py-6 flex justify-center">
@@ -849,11 +835,11 @@ export default function PublicBookingPage() {
             </div>
           </section>
 
-          {/* STEP 4: CUSTOMER DETAILS */}
+          {/* CUSTOMER DETAILS */}
           <section className="bg-white rounded-3xl shadow-sm border border-zinc-200/80 p-5 space-y-3.5">
             <h2 className="text-sm font-black text-zinc-900 uppercase tracking-wider flex items-center gap-2">
               <Phone className="w-4 h-4 text-amber-500" />
-              {t.step4}
+              {detailsStepNum}. {t.stepDetails}
             </h2>
 
             <div>
@@ -902,7 +888,7 @@ export default function PublicBookingPage() {
 
             <button
               type="submit"
-              disabled={isSubmitting || !selectedService || !selectedSlot}
+              disabled={isSubmitting || !selectedSlot}
               className="w-full py-4 rounded-2xl bg-zinc-950 hover:bg-zinc-800 disabled:opacity-40 text-white font-black text-sm flex items-center justify-center gap-2 shadow-lg transition-all active:scale-[0.98]"
             >
               {isSubmitting ? t.booking : t.confirmBtn}
@@ -911,7 +897,6 @@ export default function PublicBookingPage() {
           </section>
         </form>
 
-        {/* Link back to live walk-in queue */}
         <div className="text-center pt-1">
           <Link
             href={`/q/${barber.id}`}
