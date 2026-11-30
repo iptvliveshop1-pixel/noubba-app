@@ -652,7 +652,7 @@ export default function PublicBookingPage() {
   }
 
   return (
-    <div className="min-h-[100dvh] bg-slate-50 font-sans pb-28 lg:pb-14">
+    <div className="min-h-[100dvh] bg-slate-50 font-sans pb-28 lg:pb-14 overflow-x-hidden">
       {/* TOP BAR */}
       <header className="bg-slate-950 text-white border-b border-slate-800">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 py-4 flex items-center justify-between gap-3">
@@ -743,7 +743,7 @@ export default function PublicBookingPage() {
       {/* MAIN 2-COLUMN WORKSPACE */}
       <main className="max-w-5xl mx-auto px-4 sm:px-6 pt-6 grid lg:grid-cols-[1fr_340px] gap-6 items-start">
         {/* LEFT COLUMN: ACTIVE STEP */}
-        <div className="bg-white rounded-3xl shadow-sm border border-slate-200/80 p-5 sm:p-7">
+        <div className="min-w-0 w-full bg-white rounded-3xl shadow-sm border border-slate-200/80 p-4 sm:p-7">
           {/* STEP 1: SERVICE & TEAM */}
           {step === 1 && (
             <div className="space-y-6">
@@ -1053,7 +1053,7 @@ export default function PublicBookingPage() {
         </div>
 
         {/* RIGHT COLUMN: STICKY LIVE SUMMARY CARD (DESKTOP) */}
-        <aside className="bg-white rounded-3xl shadow-sm border border-slate-200/80 p-5 lg:sticky lg:top-6 space-y-4">
+        <aside className="min-w-0 w-full bg-white rounded-3xl shadow-sm border border-slate-200/80 p-5 lg:sticky lg:top-6 space-y-4">
           <div className="text-xs font-black uppercase tracking-wider text-slate-400">
             {t.summaryTitle}
           </div>

@@ -32,13 +32,13 @@ type Customer = {
 };
 
 const WEEK_DAYS = [
-  { key: 'monday', label: 'Lundi' },
-  { key: 'tuesday', label: 'Mardi' },
-  { key: 'wednesday', label: 'Mercredi' },
-  { key: 'thursday', label: 'Jeudi' },
-  { key: 'friday', label: 'Vendredi (Jumu\'ah)' },
-  { key: 'saturday', label: 'Samedi' },
-  { key: 'sunday', label: 'Dimanche' },
+  { key: 'monday', label: 'Lundi', labelEn: 'Monday' },
+  { key: 'tuesday', label: 'Mardi', labelEn: 'Tuesday' },
+  { key: 'wednesday', label: 'Mercredi', labelEn: 'Wednesday' },
+  { key: 'thursday', label: 'Jeudi', labelEn: 'Thursday' },
+  { key: 'friday', label: 'Vendredi', labelEn: 'Friday' },
+  { key: 'saturday', label: 'Samedi', labelEn: 'Saturday' },
+  { key: 'sunday', label: 'Dimanche', labelEn: 'Sunday' },
 ] as const;
 
 const DEFAULT_WORKING_HOURS: Record<string, any> = {
@@ -661,10 +661,10 @@ export default function Dashboard() {
     e.preventDefault();
     if (!barberId) return;
     setIsSavingProfile(true);
-    const toastId = toast.loading("Mise à jour...", { style: { borderRadius: '12px' }});
+    const toastId = toast.loading(lang === 'fr' ? 'Mise \u00e0 jour...' : 'Saving...', { style: { borderRadius: '12px' }});
 
     const { error } = await supabase.from('barbers').update({ location: location }).eq('id', barberId);
-    if (!error) toast.success("Mise à jour réussie !", { id: toastId, style: { borderRadius: '12px', background: '#10b981', color: '#fff' }});
+    if (!error) toast.success(lang === 'fr' ? 'Mise \u00e0 jour r\u00e9ussie !' : 'Saved successfully!', { id: toastId, style: { borderRadius: '12px', background: '#10b981', color: '#fff' }});
     else toast.error("Erreur.", { id: toastId });
     setIsSavingProfile(false);
   };
@@ -867,12 +867,12 @@ export default function Dashboard() {
   const shopSlug = shopName ? toSlug(shopName) : ownerName ? toSlug(ownerName) : barberId;
   const RESERVED_SLUGS = ['admin', 'login', 'signup', 'screen', 'analytics', 'client', 'dashboard', 'api', 'forgot-password', 'reset-password'];
   const isReserved = RESERVED_SLUGS.includes(shopSlug?.toLowerCase() || '');
-  const shareLink = origin && shopSlug ? (isReserved ? `${origin}/q/${barberId}` : `${origin}/q/${shopSlug}`) : '';
+  const shareLink = origin && barberId ? `${origin}/book/${barberId}?lang=${lang}` : '';
   const qrCodeUrl = shareLink ? `https://api.qrserver.com/v1/create-qr-code/?size=500x500&data=${encodeURIComponent(shareLink)}&color=0f172a&bgcolor=ffffff` : '';
   const staffPortalLink = origin && barberId ? `${origin}/staff/${barberId}` : '';
 
   const downloadQR = async () => {
-    const toastId = toast.loading("Création de l'affiche...", { style: { borderRadius: '12px' }});
+    const toastId = toast.loading(lang === 'fr' ? "Cr\u00e9ation de l'affiche..." : 'Creating QR poster...', { style: { borderRadius: '12px' }});
     try {
       const response = await fetch(qrCodeUrl);
       const blob = await response.blob();
@@ -900,18 +900,18 @@ export default function Dashboard() {
 
         ctx.fillStyle = '#d97706'; 
         ctx.font = 'bold 28px system-ui, sans-serif';
-        ctx.fillText("FILE D'ATTENTE NUMÉRIQUE", 400, 210);
+        ctx.fillText(lang === 'fr' ? 'R\u00c9SERVATION EN LIGNE' : 'ONLINE BOOKING', 400, 210);
 
         const qrSize = 500;
         ctx.drawImage(img, 150, 270, qrSize, qrSize);
 
         ctx.fillStyle = '#334155';
         ctx.font = 'bold 30px system-ui, sans-serif';
-        ctx.fillText("Scannez ce code pour prendre votre place", 400, 850);
+        ctx.fillText(lang === 'fr' ? 'Scannez ce code pour r\u00e9server votre cr\u00e9neau' : 'Scan this code to book your appointment', 400, 850);
 
         ctx.fillStyle = '#94a3b8';
         ctx.font = '20px system-ui, sans-serif';
-        ctx.fillText("Propulsé par Noubba", 400, 920);
+        ctx.fillText(lang === 'fr' ? 'Propuls\u00e9 par Noubba' : 'Powered by Noubba', 400, 920);
 
         const link = document.createElement('a');
         link.download = `Affiche-Noubba-${shopSlug}.png`;
@@ -919,7 +919,7 @@ export default function Dashboard() {
         link.click();
         
         window.URL.revokeObjectURL(imgUrl);
-        toast.success("Affiche téléchargée !", { id: toastId });
+        toast.success(lang === 'fr' ? 'Affiche t\u00e9l\u00e9charg\u00e9e !' : 'QR Poster downloaded!', { id: toastId });
       };
       img.src = imgUrl;
     } catch (error) {
@@ -1624,7 +1624,7 @@ export default function Dashboard() {
                   <Clock className="w-5 h-5 text-emerald-500" />
                   <div>
                     <h4 className="text-lg font-black text-slate-900 leading-tight">{lang === 'fr' ? 'Horaires d\'Ouverture' : 'Opening Hours'}</h4>
-                    <p className="text-[11px] font-medium text-slate-400">Planning hebdomadaire affiché aux clients</p>
+                    <p className="text-[11px] font-medium text-slate-400">{lang === 'fr' ? 'Planning hebdomadaire affich\u00e9 aux clients' : 'Weekly schedule shown to customers'}</p>
                   </div>
                 </div>
                 <button
@@ -1665,7 +1665,7 @@ export default function Dashboard() {
                             onChange={(e) => updateDaySchedule(key, 'open', e.target.value)}
                             className="bg-white border border-slate-200 rounded-lg px-2 py-1 text-xs font-mono font-bold text-slate-800 outline-none focus:border-slate-900"
                           />
-                          <span className="text-slate-400 font-bold text-xs">à</span>
+                          <span className="text-slate-400 font-bold text-xs">{lang === 'fr' ? '\u00e0' : 'to'}</span>
                           <input
                             type="time"
                             value={day.close}
