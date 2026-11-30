@@ -3,6 +3,7 @@ import { useState, useEffect, useRef } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { supabase } from '@/lib/supabase';
 import { toast } from 'react-hot-toast';
+import StaffAppointmentsPanel from '@/components/StaffAppointmentsPanel';
 import { 
   User, MessageCircle, Scissors, Check, UserX, Snowflake, 
   Timer, Bell, CheckCircle2, ChevronLeft, LogOut, Loader2, UserPlus, X, Circle, Volume2, VolumeX
@@ -42,6 +43,21 @@ export default function StaffPortal() {
   const [services, setServices] = useState<any[]>([]); 
   const [selectedStaff, setSelectedStaff] = useState<StaffMember | null>(null);
   const [authenticatedStaff, setAuthenticatedStaff] = useState<StaffMember | null>(null);
+  const [savedPin, setSavedPin] = useState<string>('');
+
+  useEffect(() => {
+    if (!shopId) return;
+    try {
+      const raw = localStorage.getItem(`noubba_staff_session_${shopId}`);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed?.staff?.id && parsed?.pin) {
+          setAuthenticatedStaff(parsed.staff);
+          setSavedPin(parsed.pin);
+        }
+      }
+    } catch {}
+  }, [shopId]);
   
   const [pin, setPin] = useState('');
   const [isVerifying, setIsVerifying] = useState(false);
@@ -281,6 +297,8 @@ export default function StaffPortal() {
           const data = await res.json();
           if (res.ok && data.success) {
             setAuthenticatedStaff(selectedStaff);
+            setSavedPin(pin);
+            try { localStorage.setItem(`noubba_staff_session_${shopId}`, JSON.stringify({ staff: selectedStaff, pin })); } catch {}
           } else {
             toast.error(data.error || 'PIN incorrect.');
             setPin('');
@@ -536,12 +554,12 @@ export default function StaffPortal() {
                 </button>
               </div>
             )}
-            <button onClick={() => { setAuthenticatedStaff(null); setSelectedStaff(null); setPin(''); }} className="w-10 h-10 bg-white/10 border border-white/20 rounded-full flex items-center justify-center text-slate-300 active:scale-95 transition-all backdrop-blur-md" title="Changer de profil"><LogOut className="w-4 h-4" /></button>
+            <button onClick={() => { setAuthenticatedStaff(null); setSelectedStaff(null); setPin(''); setSavedPin(''); try { localStorage.removeItem(`noubba_staff_session_${shopId}`); } catch {} }} className="w-10 h-10 bg-white/10 border border-white/20 rounded-full flex items-center justify-center text-slate-300 active:scale-95 transition-all backdrop-blur-md" title="Changer de profil"><LogOut className="w-4 h-4" /></button>
           </div>
         </div>
         <div className="relative z-10 mt-4 flex justify-between items-end">
           <div>
-            <h1 className="text-2xl font-black text-white tracking-tight leading-none mb-1">Votre Fauteuil</h1>
+            <h1 className="text-2xl font-black text-white tracking-tight leading-none mb-1">Staff Workspace</h1>
             <p className="text-slate-400 font-medium text-xs">{shopName}</p>
           </div>
           <button onClick={() => setShowWalkInModal(true)} className="h-10 px-4 bg-amber-500 hover:bg-amber-400 text-slate-900 font-black rounded-xl text-sm flex items-center gap-2 active:scale-95 transition-transform"><UserPlus className="w-4 h-4" /> Ajouter</button>
@@ -567,6 +585,10 @@ export default function StaffPortal() {
               <Volume2 className="w-3.5 h-3.5" /> Activer
             </button>
           </div>
+        )}
+
+        {authenticatedStaff && savedPin && (
+          <StaffAppointmentsPanel staffId={authenticatedStaff.id} staffPin={savedPin} />
         )}
 
         {queue.length === 0 ? (

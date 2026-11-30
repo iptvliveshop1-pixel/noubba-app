@@ -1600,7 +1600,7 @@ export default function Dashboard() {
                   </div>
                   <div>
                     <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-0.5">{lang === 'fr' ? 'Logo / Photo' : 'Logo / Photo'}</label>
-                    <p className="text-sm font-bold text-slate-900">{uploadingImage ? 'Téléchargement...' : 'Appuyez pour modifier'}</p>
+                    <p className="text-sm font-bold text-slate-900">{uploadingImage ? (lang === 'fr' ? 'T\u00e9l\u00e9chargement...' : 'Uploading...') : (lang === 'fr' ? 'Appuyez pour modifier' : 'Tap to change')}</p>
                   </div>
                 </div>
 
@@ -1613,7 +1613,7 @@ export default function Dashboard() {
                 </div>
 
                 <button type="submit" disabled={isSavingProfile} className="w-full h-12 bg-slate-900 active:bg-slate-800 text-white font-bold rounded-xl transition-all flex items-center justify-center gap-2 disabled:opacity-70">
-                  <Save className="w-4 h-4 text-amber-400" /> Enregistrer les infos
+                  <Save className="w-4 h-4 text-amber-400" /> {lang === 'fr' ? 'Enregistrer les infos' : 'Save Profile'}
                 </button>
               </form>
             </div>
@@ -1656,7 +1656,7 @@ export default function Dashboard() {
                       </div>
 
                       {day.closed ? (
-                        <span className="text-[11px] font-black uppercase tracking-wider text-red-500 bg-red-50 px-2.5 py-1 rounded-lg">Fermé (Repos)</span>
+                        <span className="text-[11px] font-black uppercase tracking-wider text-red-500 bg-red-50 px-2.5 py-1 rounded-lg">{lang === 'fr' ? 'Ferm\u00e9 (Repos)' : 'Closed'}</span>
                       ) : (
                         <div className="flex items-center gap-1.5">
                           <input
@@ -1685,7 +1685,7 @@ export default function Dashboard() {
                 disabled={isSavingHours}
                 className="w-full h-11 bg-slate-900 active:bg-slate-800 text-white font-bold rounded-xl transition-all flex items-center justify-center gap-2 disabled:opacity-50 text-sm"
               >
-                <Save className="w-4 h-4 text-emerald-400" /> Enregistrer les horaires
+                <Save className="w-4 h-4 text-emerald-400" /> {lang === 'fr' ? 'Enregistrer les horaires' : 'Save Hours'}
               </button>
             </div>
 
@@ -1720,7 +1720,7 @@ export default function Dashboard() {
                   <input type="number" required min="0" value={newServicePrice} onChange={(e)=>setNewServicePrice(e.target.value)} placeholder="50" className="w-full bg-white border border-slate-200 rounded-lg p-2 text-sm font-bold text-slate-900 outline-none" />
                 </div>
                 <button type="submit" disabled={isAddingService || uploadingServiceImage} className="col-span-2 h-10 bg-slate-900 text-white font-bold rounded-lg mt-1 flex items-center justify-center gap-2 disabled:opacity-50">
-                  <Plus className="w-4 h-4 text-amber-400" /> Ajouter la prestation
+                  <Plus className="w-4 h-4 text-amber-400" /> {lang === 'fr' ? 'Ajouter la prestation' : 'Add Service'}
                 </button>
               </form>
 
@@ -1763,7 +1763,7 @@ export default function Dashboard() {
                   <input type="text" maxLength={4} pattern="\d{4}" required value={newStaffPin} onChange={(e)=>setNewStaffPin(e.target.value.replace(/\D/g, ''))} placeholder={lang === 'fr' ? 'PIN (4 chiffres)' : '4-digit PIN'} className="w-full h-10 bg-white border border-slate-200 rounded-lg px-3 text-sm font-bold text-slate-900 outline-none text-center tracking-widest" />
                 </div>
                 <button type="submit" disabled={isAddingStaff} className="h-10 px-4 bg-slate-900 text-white font-bold rounded-lg flex items-center justify-center gap-2 disabled:opacity-50 shrink-0 w-full sm:w-auto">
-                  <Plus className="w-4 h-4 text-emerald-400" /> Ajouter
+                  <Plus className="w-4 h-4 text-emerald-400" /> {lang === 'fr' ? 'Ajouter' : 'Add'}
                 </button>
               </form>
 
@@ -1796,10 +1796,10 @@ export default function Dashboard() {
 
               {staffPortalLink && (
                 <div className="mt-4 pt-4 border-t border-slate-100">
-                  <h5 className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2">Lien Portail Staff</h5>
+                  <h5 className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2">{lang === 'fr' ? 'Lien Portail \u00c9quipe' : 'Staff Portal Link'}</h5>
                   <button onClick={() => copyToClipboard(staffPortalLink)} className="w-full h-10 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-lg transition-all flex items-center justify-center gap-2 border border-slate-200 text-xs">
                     {copied ? <Check className="w-4 h-4 text-emerald-500" /> : <Copy className="w-4 h-4" />}
-                    {copied ? 'Lien Copié !' : 'Copier le lien pour l\'iPad / Employés'}
+                    {copied ? (lang === 'fr' ? 'Lien Copi\u00e9 !' : 'Link Copied!') : (lang === 'fr' ? 'Copier le lien du portail \u00e9quipe' : 'Copy Staff Portal Link')}
                   </button>
                 </div>
               )}
@@ -1816,7 +1816,7 @@ export default function Dashboard() {
                   </div>
                   <div className="min-w-0 flex-1">
                     <h3 className="text-white font-black text-lg leading-tight">Marketing & Data</h3>
-                    <p className="text-amber-400 text-[10px] font-bold uppercase tracking-wider mt-1">Lien Instagram, Maps & QR</p>
+                    <p className="text-amber-400 text-[10px] font-bold uppercase tracking-wider mt-1">{lang === 'fr' ? 'Lien Instagram, Maps & QR' : 'Instagram, Maps & QR Link'}</p>
                     <div className="mt-2 bg-black/40 border border-white/10 rounded-lg px-2.5 py-1.5 flex items-center justify-between">
                       <span className="text-[11px] font-mono text-emerald-400 truncate">{shareLink.replace(/^https?:\/\//, '')}</span>
                     </div>
@@ -1825,11 +1825,11 @@ export default function Dashboard() {
 
                 <div className="relative z-10 flex flex-col gap-3">
                   <button onClick={downloadQR} className="w-full h-12 bg-amber-500 active:bg-amber-400 text-slate-900 font-black rounded-xl transition-all flex items-center justify-center gap-2">
-                    <Download className="w-4 h-4" /> Télécharger l'Affiche
+                    <Download className="w-4 h-4" /> {lang === 'fr' ? "T\u00e9l\u00e9charger l'Affiche" : 'Download QR Poster'}
                   </button>
                   <button onClick={() => copyToClipboard(shareLink)} className="w-full h-12 bg-white/10 active:bg-white/20 text-white font-bold rounded-xl transition-all flex items-center justify-center gap-2 border border-white/10">
                     {copied ? <Check className="w-4 h-4 text-emerald-400" /> : <Copy className="w-4 h-4 text-amber-400" />}
-                    {copied ? 'Lien Copié !' : 'Copier le lien direct client'}
+                    {copied ? (lang === 'fr' ? 'Lien Copi\u00e9 !' : 'Link Copied!') : (lang === 'fr' ? 'Copier le lien direct' : 'Copy Direct Link')}
                   </button>
                   <a
                     href={`/screen/${barberId}`}
@@ -1837,7 +1837,7 @@ export default function Dashboard() {
                     rel="noopener noreferrer"
                     className="w-full h-12 bg-white/10 hover:bg-white/20 text-white font-bold rounded-xl transition-all flex items-center justify-center gap-2 border border-white/10"
                   >
-                    <Tv className="w-4 h-4 text-amber-400" /> Mode Écran Salon (TV)
+                    <Tv className="w-4 h-4 text-amber-400" /> {lang === 'fr' ? 'Mode \u00c9cran TV' : 'Live TV Screen Mode'}
                   </a>
                 </div>
               </div>

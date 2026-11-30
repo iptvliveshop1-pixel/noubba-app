@@ -20,6 +20,10 @@ import {
   ShieldCheck,
   CalendarPlus,
   StickyNote,
+  Sun,
+  Sunset,
+  Moon,
+  Check,
 } from 'lucide-react';
 
 const toSlug = (str: string) =>
@@ -57,15 +61,27 @@ const translations = {
     notFoundDesc: 'Ce lien de réservation est invalide ou désactivé.',
     payOnArrival: 'Paiement sur place • Sans acompte',
     seeOnMap: 'Voir sur la carte',
-    walkInLink: "File d'attente en direct",
-    stepService: 'Choisissez une prestation',
-    stepStaff: 'Avec qui ? (Optionnel)',
-    stepDate: 'Date et créneau disponible',
-    stepDetails: 'Vos coordonnées',
+    walkInLink: "Accéder à la file d'attente en direct",
+    step1Tab: 'Prestation',
+    step2Tab: 'Date & Heure',
+    step3Tab: 'Confirmation',
+    chooseService: 'Choisissez une prestation',
+    chooseStaff: 'Choisissez un membre (optionnel)',
+    chooseDate: 'Sélectionnez une date',
+    chooseTime: 'Choisissez un créneau',
+    yourDetails: 'Finalisez votre réservation',
     defaultServiceName: 'Rendez-vous standard',
     firstAvailable: 'Premier disponible',
     closedDay: 'Fermé ce jour-là',
     noSlots: 'Aucun créneau disponible pour cette date.',
+    morning: 'Matin',
+    afternoon: 'Après-midi',
+    evening: 'Soir',
+    summaryTitle: 'Récapitulatif',
+    totalLabel: 'Total sur place',
+    notSelected: 'Non sélectionné',
+    continueBtn: 'Continuer',
+    backBtn: 'Retour',
     fullName: 'Nom complet',
     fullNamePlaceholder: 'Ex: Youssef Benali',
     phone: 'Numéro WhatsApp',
@@ -80,18 +96,18 @@ const translations = {
     errPhone: 'Veuillez entrer un numéro de téléphone valide.',
     errSlotTaken: 'Ce créneau vient d’être réservé. Veuillez en choisir un autre.',
     errGeneric: 'Une erreur est survenue. Veuillez réessayer.',
-    confirmedTitle: 'Rendez-vous réservé !',
+    confirmedTitle: 'Rendez-vous confirmé !',
     confirmedSubtitle:
-      'Votre créneau est bloqué. Cliquez ci-dessous pour envoyer votre confirmation sur WhatsApp.',
+      'Votre créneau est réservé. Envoyez votre récapitulatif sur WhatsApp pour finaliser.',
     bookingCodeLabel: 'Code de réservation',
-    sendWhatsappBtn: 'Confirmer sur WhatsApp',
+    sendWhatsappBtn: 'Envoyer sur WhatsApp',
     addToCalendarBtn: 'Ajouter à Google Agenda',
     bookAnother: 'Prendre un autre rendez-vous',
     today: 'Auj.',
     waHeader: 'Bonjour, je viens de réserver un créneau :',
     waCode: 'Code',
     waService: 'Prestation',
-    waStaff: 'Professionnel',
+    waStaff: 'Membre',
     waDate: 'Date',
     waTime: 'Heure',
     waPrice: 'Tarif',
@@ -104,20 +120,32 @@ const translations = {
     notFoundTitle: 'Business Not Found',
     notFoundDesc: 'This booking link is invalid or currently disabled.',
     payOnArrival: 'Pay on Arrival • No Deposit',
-    seeOnMap: 'View on map',
-    walkInLink: 'Live walk-in queue',
-    stepService: 'Select a Service',
-    stepStaff: 'Choose Staff (Optional)',
-    stepDate: 'Pick Date & Available Time',
-    stepDetails: 'Your Details',
+    seeOnMap: 'Directions',
+    walkInLink: 'Switch to live walk-in queue',
+    step1Tab: 'Service',
+    step2Tab: 'Date & Time',
+    step3Tab: 'Confirm',
+    chooseService: 'Select a service',
+    chooseStaff: 'Choose team member (optional)',
+    chooseDate: 'Pick a date',
+    chooseTime: 'Pick an available time',
+    yourDetails: 'Complete your booking',
     defaultServiceName: 'Standard Appointment',
     firstAvailable: 'First Available',
     closedDay: 'Closed on this day',
     noSlots: 'No available time slots for this date.',
+    morning: 'Morning',
+    afternoon: 'Afternoon',
+    evening: 'Evening',
+    summaryTitle: 'Booking Summary',
+    totalLabel: 'Due on arrival',
+    notSelected: 'Not selected yet',
+    continueBtn: 'Continue',
+    backBtn: 'Back',
     fullName: 'Full Name',
     fullNamePlaceholder: 'Ex: Alex Martin',
     phone: 'WhatsApp Number',
-    phonePlaceholder: '06 00 00 00 00',
+    phonePlaceholder: '+1 555 000 0000 or 06 00 00 00 00',
     notes: 'Note (optional)',
     notesPlaceholder: 'Any special request or details...',
     confirmBtn: 'Confirm Appointment',
@@ -132,7 +160,7 @@ const translations = {
     confirmedSubtitle:
       'Your time slot is reserved. Tap below to send your confirmation on WhatsApp.',
     bookingCodeLabel: 'Booking Code',
-    sendWhatsappBtn: 'Send Confirmation on WhatsApp',
+    sendWhatsappBtn: 'Confirm on WhatsApp',
     addToCalendarBtn: 'Add to Google Calendar',
     bookAnother: 'Book another appointment',
     today: 'Today',
@@ -183,6 +211,7 @@ export default function PublicBookingPage() {
   const [lang, setLang] = useState<'fr' | 'en'>('fr');
   const t = translations[lang];
 
+  const [step, setStep] = useState<1 | 2 | 3>(1);
   const [isLoading, setIsLoading] = useState(true);
   const [barber, setBarber] = useState<any>(null);
   const [services, setServices] = useState<any[]>([]);
@@ -200,7 +229,6 @@ export default function PublicBookingPage() {
   const [customerPhone, setCustomerPhone] = useState('');
   const [notes, setNotes] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
-
   const [confirmedBooking, setConfirmedBooking] = useState<any>(null);
 
   useEffect(() => {
@@ -212,6 +240,8 @@ export default function PublicBookingPage() {
       localStorage.setItem('noubba_lang', urlLang);
     } else if (savedLang === 'en' || savedLang === 'fr') {
       setLang(savedLang);
+    } else if (navigator.language?.toLowerCase().startsWith('en')) {
+      setLang('en');
     }
 
     const savedName = localStorage.getItem('noubba_guest_name');
@@ -233,13 +263,8 @@ export default function PublicBookingPage() {
         /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(rawSlug);
 
       let barberData: any = null;
-
       if (isUUID) {
-        const { data } = await supabase
-          .from('barbers')
-          .select('*')
-          .eq('id', rawSlug)
-          .maybeSingle();
+        const { data } = await supabase.from('barbers').select('*').eq('id', rawSlug).maybeSingle();
         barberData = data;
       } else {
         const { data: bySlug } = await supabase
@@ -247,7 +272,6 @@ export default function PublicBookingPage() {
           .select('*')
           .ilike('slug', rawSlug)
           .maybeSingle();
-
         barberData = bySlug;
 
         if (!barberData) {
@@ -256,7 +280,6 @@ export default function PublicBookingPage() {
             .from('barbers')
             .select('*')
             .eq('approval_status', 'approved');
-
           if (approved) {
             barberData = approved.find(
               (b) => toSlug(b.slug || '') === target || toSlug(b.shop_name || '') === target
@@ -295,10 +318,11 @@ export default function PublicBookingPage() {
       if (svcData && svcData.length > 0) {
         setServices(svcData);
         setSelectedServiceId(svcData[0].id);
+      } else {
+        // If no services configured, jump straight to Date & Time
+        setStep(2);
       }
-      if (staffData) {
-        setStaffMembers(staffData);
-      }
+      if (staffData) setStaffMembers(staffData);
 
       setIsLoading(false);
     };
@@ -306,7 +330,6 @@ export default function PublicBookingPage() {
     if (rawSlug) loadBusiness();
   }, [rawSlug]);
 
-  // Privacy-safe RPC fetch (only returns taken time windows, zero PII)
   const fetchDayAppointments = useCallback(async () => {
     if (!barber?.id || !selectedDate) return;
     setIsLoadingSlots(true);
@@ -314,7 +337,6 @@ export default function PublicBookingPage() {
       p_barber_id: barber.id,
       p_appointment_date: selectedDate,
     });
-
     setBookedAppointments(data || []);
     setIsLoadingSlots(false);
   }, [barber?.id, selectedDate]);
@@ -349,9 +371,13 @@ export default function PublicBookingPage() {
     [services, selectedServiceId]
   );
 
+  const selectedStaffName = useMemo(
+    () => staffMembers.find((s) => s.id === selectedStaffId)?.name || t.firstAvailable,
+    [staffMembers, selectedStaffId, t.firstAvailable]
+  );
+
   const availableSlots = useMemo(() => {
     if (!barber || !selectedDate) return { isClosed: false, slots: [] as string[] };
-
     const hoursConfig = barber.working_hours || DEFAULT_WORKING_HOURS;
     const [y, m, d] = selectedDate.split('-').map(Number);
     const dateObj = new Date(y, m - 1, d);
@@ -365,16 +391,15 @@ export default function PublicBookingPage() {
     const openMin = timeToMinutes(schedule.open);
     const closeMin = timeToMinutes(schedule.close);
     const duration = Math.max(5, Number(selectedService?.duration_minutes || 30));
-    const step = Math.max(10, Number(barber.slot_interval_minutes || 30));
+    const stepMin = Math.max(10, Number(barber.slot_interval_minutes || 30));
 
     const now = new Date();
     const isToday = selectedDate === toLocalDateString(now);
     const minTodayMinutes = now.getHours() * 60 + now.getMinutes() + 15;
-
     const totalStaff = Math.max(1, staffMembers.length);
     const slots: string[] = [];
 
-    for (let start = openMin; start + duration <= closeMin; start += step) {
+    for (let start = openMin; start + duration <= closeMin; start += stepMin) {
       if (isToday && start < minTodayMinutes) continue;
       const end = start + duration;
 
@@ -397,13 +422,24 @@ export default function PublicBookingPage() {
         isBlocked = overlapping.length > 0;
       }
 
-      if (!isBlocked) {
-        slots.push(minutesToHHMM(start));
-      }
+      if (!isBlocked) slots.push(minutesToHHMM(start));
     }
 
     return { isClosed: false, slots };
   }, [barber, selectedDate, selectedService, selectedStaffId, staffMembers, bookedAppointments]);
+
+  const groupedSlots = useMemo(() => {
+    const morning: string[] = [];
+    const afternoon: string[] = [];
+    const evening: string[] = [];
+    availableSlots.slots.forEach((slot) => {
+      const hour = Number(slot.split(':')[0]);
+      if (hour < 12) morning.push(slot);
+      else if (hour < 17) afternoon.push(slot);
+      else evening.push(slot);
+    });
+    return { morning, afternoon, evening };
+  }, [availableSlots.slots]);
 
   useEffect(() => {
     if (selectedSlot && !availableSlots.slots.includes(selectedSlot)) {
@@ -416,14 +452,14 @@ export default function PublicBookingPage() {
     if (!barber) return;
     if (!selectedSlot) {
       toast.error(t.errSelectSlot);
+      setStep(2);
       return;
     }
     if (!customerName.trim()) {
       toast.error(t.errName);
       return;
     }
-    const cleanDigits = customerPhone.replace(/\D/g, '');
-    if (cleanDigits.length < 8) {
+    if (customerPhone.replace(/\D/g, '').length < 8) {
       toast.error(t.errPhone);
       return;
     }
@@ -452,6 +488,7 @@ export default function PublicBookingPage() {
     if (error) {
       if (error.message?.includes('SLOT_ALREADY_TAKEN') || error.code === '23505') {
         toast.error(t.errSlotTaken);
+        setStep(2);
         fetchDayAppointments();
       } else {
         toast.error(t.errGeneric);
@@ -459,18 +496,14 @@ export default function PublicBookingPage() {
       return;
     }
 
-    const staffName =
-      staffMembers.find((s) => s.id === selectedStaffId)?.name || t.firstAvailable;
-
     setConfirmedBooking({
       ...data,
       serviceName: selectedService?.service_name || t.defaultServiceName,
-      staffName,
+      staffName: selectedStaffName,
       currency: barber.currency || 'DH',
     });
     fetchDayAppointments();
   };
-
   const buildWhatsAppUrl = () => {
     if (!confirmedBooking || !barber) return '#';
     const ownerWa = formatWhatsAppPhone(barber.owner_phone || '', barber.country_code || '212');
@@ -488,9 +521,7 @@ export default function PublicBookingPage() {
     lines.push(
       `• ${t.waClient}: ${confirmedBooking.customer_name} (${confirmedBooking.customer_phone})`
     );
-    if (confirmedBooking.notes) {
-      lines.push(`• ${t.waNote}: ${confirmedBooking.notes}`);
-    }
+    if (confirmedBooking.notes) lines.push(`• ${t.waNote}: ${confirmedBooking.notes}`);
     return `https://wa.me/${ownerWa}?text=${encodeURIComponent(lines.join('\n'))}`;
   };
 
@@ -507,21 +538,21 @@ export default function PublicBookingPage() {
 
   if (isLoading) {
     return (
-      <div className="min-h-[100dvh] bg-zinc-50 flex items-center justify-center">
-        <div className="w-10 h-10 border-4 border-zinc-900/20 border-t-zinc-900 rounded-full animate-spin" />
+      <div className="min-h-[100dvh] bg-slate-50 flex items-center justify-center">
+        <div className="w-10 h-10 border-4 border-slate-900/15 border-t-slate-950 rounded-full animate-spin" />
       </div>
     );
   }
 
   if (!barber) {
     return (
-      <div className="min-h-[100dvh] bg-zinc-50 flex items-center justify-center p-6 text-center">
-        <div className="bg-white p-8 rounded-3xl shadow-sm border border-zinc-200 max-w-sm w-full">
+      <div className="min-h-[100dvh] bg-slate-50 flex items-center justify-center p-6 text-center">
+        <div className="bg-white p-8 rounded-3xl shadow-sm border border-slate-200 max-w-sm w-full">
           <div className="w-16 h-16 bg-red-50 rounded-2xl flex items-center justify-center mx-auto mb-4">
             <Calendar className="w-8 h-8 text-red-400" />
           </div>
-          <h1 className="text-xl font-black text-zinc-900 mb-2">{t.notFoundTitle}</h1>
-          <p className="text-zinc-500 font-medium text-sm">{t.notFoundDesc}</p>
+          <h1 className="text-xl font-black text-slate-900 mb-2">{t.notFoundTitle}</h1>
+          <p className="text-slate-500 font-medium text-sm">{t.notFoundDesc}</p>
         </div>
       </div>
     );
@@ -529,50 +560,50 @@ export default function PublicBookingPage() {
 
   const currency = barber.currency || 'DH';
 
-  // Dynamic step numbers so sections never skip numbers
-  let stepCounter = 0;
-  const serviceStepNum = services.length > 0 ? ++stepCounter : 0;
-  const staffStepNum = staffMembers.length > 0 ? ++stepCounter : 0;
-  const dateStepNum = ++stepCounter;
-  const detailsStepNum = ++stepCounter;
-
+  // CONFIRMED TICKET SCREEN
   if (confirmedBooking) {
     return (
-      <div className="min-h-[100dvh] bg-zinc-50 flex items-center justify-center p-4 font-sans">
-        <div className="bg-white w-full max-w-md rounded-3xl shadow-xl border border-zinc-200/80 p-6 sm:p-8 text-center">
-          <div className="w-16 h-16 bg-emerald-50 rounded-2xl flex items-center justify-center mx-auto mb-4">
+      <div className="min-h-[100dvh] bg-gradient-to-b from-slate-950 via-slate-900 to-slate-950 flex items-center justify-center p-4 font-sans">
+        <div className="bg-white w-full max-w-md rounded-[2rem] shadow-2xl p-6 sm:p-8 text-center">
+          <div className="w-16 h-16 bg-emerald-50 rounded-2xl flex items-center justify-center mx-auto mb-4 border border-emerald-100">
             <CheckCircle2 className="w-9 h-9 text-emerald-600" />
           </div>
 
-          <h1 className="text-2xl font-black text-zinc-950">{t.confirmedTitle}</h1>
-          <p className="text-zinc-500 text-sm font-medium mt-1.5">{t.confirmedSubtitle}</p>
+          <h1 className="text-2xl font-black text-slate-950 tracking-tight">{t.confirmedTitle}</h1>
+          <p className="text-slate-500 text-sm font-medium mt-1.5">{t.confirmedSubtitle}</p>
 
-          <div className="mt-5 bg-zinc-50 border border-zinc-200 rounded-2xl p-4 text-left space-y-2.5 text-sm">
-            <div className="flex items-center justify-between pb-2 border-b border-zinc-200">
-              <span className="text-zinc-500 font-medium">{t.bookingCodeLabel}</span>
-              <span className="font-mono font-black text-zinc-950 tracking-wider bg-amber-100 px-2.5 py-0.5 rounded-lg">
+          <div className="mt-6 bg-slate-50 border border-slate-200 rounded-2xl p-4 text-left space-y-2.5 text-sm">
+            <div className="flex items-center justify-between pb-2.5 border-b border-slate-200">
+              <span className="text-slate-500 font-semibold text-xs uppercase tracking-wider">
+                {t.bookingCodeLabel}
+              </span>
+              <span className="font-mono font-black text-slate-950 tracking-wider bg-amber-300/70 px-2.5 py-0.5 rounded-lg">
                 #{confirmedBooking.booking_code}
               </span>
             </div>
             <div className="flex justify-between">
-              <span className="text-zinc-500">{t.waService}</span>
-              <span className="font-bold text-zinc-900">{confirmedBooking.serviceName}</span>
+              <span className="text-slate-500">{t.waService}</span>
+              <span className="font-bold text-slate-900">{confirmedBooking.serviceName}</span>
             </div>
             <div className="flex justify-between">
-              <span className="text-zinc-500">{t.waDate}</span>
-              <span className="font-bold text-zinc-900">{confirmedBooking.appointment_date}</span>
+              <span className="text-slate-500">{t.waStaff}</span>
+              <span className="font-bold text-slate-900">{confirmedBooking.staffName}</span>
             </div>
             <div className="flex justify-between">
-              <span className="text-zinc-500">{t.waTime}</span>
-              <span className="font-bold text-zinc-900">
+              <span className="text-slate-500">{t.waDate}</span>
+              <span className="font-bold text-slate-900">{confirmedBooking.appointment_date}</span>
+            </div>
+            <div className="flex justify-between">
+              <span className="text-slate-500">{t.waTime}</span>
+              <span className="font-bold text-slate-900">
                 {String(confirmedBooking.start_time).slice(0, 5)} –{' '}
                 {String(confirmedBooking.end_time).slice(0, 5)}
               </span>
             </div>
             {Number(confirmedBooking.price_snapshot) > 0 && (
-              <div className="flex justify-between">
-                <span className="text-zinc-500">{t.waPrice}</span>
-                <span className="font-black text-zinc-950">
+              <div className="flex justify-between pt-2 border-t border-slate-200">
+                <span className="text-slate-600 font-bold">{t.totalLabel}</span>
+                <span className="font-black text-slate-950 text-base">
                   {confirmedBooking.price_snapshot} {confirmedBooking.currency}
                 </span>
               </div>
@@ -585,7 +616,7 @@ export default function PublicBookingPage() {
                 href={buildWhatsAppUrl()}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="w-full py-3.5 px-5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm flex items-center justify-center gap-2 shadow-lg shadow-emerald-600/20 transition-all active:scale-[0.98]"
+                className="w-full py-4 px-5 rounded-2xl bg-[#25D366] hover:bg-[#20bd5a] text-white font-black text-sm flex items-center justify-center gap-2 shadow-lg shadow-emerald-500/25 transition-all active:scale-[0.98]"
               >
                 <MessageCircle className="w-5 h-5" />
                 {t.sendWhatsappBtn}
@@ -596,7 +627,7 @@ export default function PublicBookingPage() {
               href={buildGoogleCalendarUrl()}
               target="_blank"
               rel="noopener noreferrer"
-              className="w-full py-3 px-5 rounded-2xl bg-zinc-900 hover:bg-zinc-800 text-white font-bold text-sm flex items-center justify-center gap-2 transition-all active:scale-[0.98]"
+              className="w-full py-3.5 px-5 rounded-2xl bg-slate-950 hover:bg-slate-800 text-white font-bold text-sm flex items-center justify-center gap-2 transition-all"
             >
               <CalendarPlus className="w-4 h-4 text-amber-400" />
               {t.addToCalendarBtn}
@@ -607,8 +638,9 @@ export default function PublicBookingPage() {
                 setConfirmedBooking(null);
                 setSelectedSlot(null);
                 setNotes('');
+                setStep(services.length > 0 ? 1 : 2);
               }}
-              className="w-full py-2.5 text-zinc-500 hover:text-zinc-900 font-semibold text-xs flex items-center justify-center gap-1.5 transition-colors"
+              className="w-full py-2 text-slate-500 hover:text-slate-900 font-semibold text-xs flex items-center justify-center gap-1.5"
             >
               <ArrowLeft className="w-3.5 h-3.5" />
               {t.bookAnother}
@@ -620,294 +652,479 @@ export default function PublicBookingPage() {
   }
 
   return (
-    <div className="min-h-[100dvh] bg-zinc-50 font-sans pb-16">
-      {/* DARK HEADER */}
-      <header className="bg-zinc-950 text-white pt-10 pb-14 px-5 relative overflow-hidden">
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_top,_var(--tw-gradient-stops))] from-zinc-800/40 via-zinc-950 to-zinc-950" />
-
-        <button
-          onClick={toggleLanguage}
-          className="absolute top-4 right-4 z-20 px-3 py-1.5 rounded-full bg-zinc-900/80 border border-zinc-700/60 text-white text-xs font-bold flex items-center gap-1.5 hover:bg-zinc-800 transition-all"
-        >
-          <Globe className="w-3.5 h-3.5 text-amber-400" />
-          <span className="uppercase font-mono">{lang === 'fr' ? 'EN 🇬🇧' : 'FR 🇫🇷'}</span>
-        </button>
-
-        <div className="relative z-10 max-w-lg mx-auto flex flex-col items-center text-center">
-          {barber.profile_image_url ? (
-            <img
-              src={barber.profile_image_url}
-              alt={barber.shop_name}
-              className="w-20 h-20 rounded-2xl object-cover border-2 border-zinc-700 shadow-lg mb-3"
-            />
-          ) : (
-            <div className="w-20 h-20 rounded-2xl bg-zinc-800 border-2 border-zinc-700 flex items-center justify-center text-2xl font-black text-amber-400 mb-3">
-              {(barber.shop_name || 'N').charAt(0).toUpperCase()}
+    <div className="min-h-[100dvh] bg-slate-50 font-sans pb-28 lg:pb-14">
+      {/* TOP BAR */}
+      <header className="bg-slate-950 text-white border-b border-slate-800">
+        <div className="max-w-5xl mx-auto px-4 sm:px-6 py-4 flex items-center justify-between gap-3">
+          <div className="flex items-center gap-3 min-w-0">
+            {barber.profile_image_url ? (
+              <img
+                src={barber.profile_image_url}
+                alt={barber.shop_name}
+                className="w-11 h-11 rounded-2xl object-cover border border-slate-700 shrink-0"
+              />
+            ) : (
+              <div className="w-11 h-11 rounded-2xl bg-amber-400 text-slate-950 flex items-center justify-center text-lg font-black shrink-0">
+                {(barber.shop_name || 'N').charAt(0).toUpperCase()}
+              </div>
+            )}
+            <div className="min-w-0">
+              <h1 className="text-base sm:text-lg font-black tracking-tight truncate">
+                {barber.shop_name}
+              </h1>
+              <div className="flex items-center gap-2 text-[11px] text-emerald-400 font-semibold">
+                <ShieldCheck className="w-3.5 h-3.5 shrink-0" />
+                <span className="truncate">{t.payOnArrival}</span>
+              </div>
             </div>
-          )}
+          </div>
 
-          <h1 className="text-2xl font-black tracking-tight">{barber.shop_name}</h1>
-
-          <div className="mt-2.5 flex flex-wrap items-center justify-center gap-2">
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-xs font-semibold">
-              <ShieldCheck className="w-3.5 h-3.5" />
-              {t.payOnArrival}
-            </span>
-
+          <div className="flex items-center gap-2 shrink-0">
             {barber.location && (
               <a
                 href={barber.location}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-zinc-800/80 border border-zinc-700 text-zinc-200 hover:text-white text-xs font-semibold transition-colors"
+                className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-900 border border-slate-700 text-slate-200 hover:text-white text-xs font-bold"
               >
                 <MapPin className="w-3.5 h-3.5 text-amber-400" />
                 {t.seeOnMap}
               </a>
             )}
+            <button
+              onClick={toggleLanguage}
+              className="px-3 py-1.5 rounded-full bg-slate-900 border border-slate-700 text-white text-xs font-bold flex items-center gap-1.5 hover:bg-slate-800"
+            >
+              <Globe className="w-3.5 h-3.5 text-amber-400" />
+              <span className="uppercase font-mono">{lang === 'fr' ? 'EN 🇬🇧' : 'FR 🇫🇷'}</span>
+            </button>
+          </div>
+        </div>
+
+        {/* GUIDED 3-STEP PROGRESS BAR */}
+        <div className="max-w-5xl mx-auto px-4 sm:px-6 pb-4">
+          <div className="grid grid-cols-3 gap-2">
+            {[
+              { id: 1 as const, label: t.step1Tab },
+              { id: 2 as const, label: t.step2Tab },
+              { id: 3 as const, label: t.step3Tab },
+            ].map((item) => {
+              const isActive = step === item.id;
+              const isDone = step > item.id;
+              const canClick =
+                item.id === 1 ||
+                item.id === 2 ||
+                (item.id === 3 && Boolean(selectedSlot));
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  disabled={!canClick}
+                  onClick={() => canClick && setStep(item.id)}
+                  className={`flex items-center justify-center gap-2 py-2 px-3 rounded-xl text-xs font-bold transition-all ${
+                    isActive
+                      ? 'bg-amber-400 text-slate-950 shadow-sm'
+                      : isDone
+                        ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30'
+                        : 'bg-slate-900 text-slate-400 border border-slate-800 disabled:opacity-50'
+                  }`}
+                >
+                  <span className="w-4 h-4 rounded-full bg-black/15 flex items-center justify-center text-[10px] font-black">
+                    {isDone ? <Check className="w-3 h-3" /> : item.id}
+                  </span>
+                  <span className="truncate">{item.label}</span>
+                </button>
+              );
+            })}
           </div>
         </div>
       </header>
 
-      <main className="max-w-lg mx-auto px-4 -mt-7 relative z-20 space-y-5">
-        <form onSubmit={handleConfirmBooking} className="space-y-5">
-          {/* SERVICES (ONLY SHOWN WHEN SHOP HAS SERVICES) */}
-          {services.length > 0 && (
-            <section className="bg-white rounded-3xl shadow-sm border border-zinc-200/80 p-5">
-              <h2 className="text-sm font-black text-zinc-900 uppercase tracking-wider mb-3.5 flex items-center gap-2">
-                <Sparkles className="w-4 h-4 text-amber-500" />
-                {serviceStepNum}. {t.stepService}
-              </h2>
-
-              <div className="space-y-2.5">
-                {services.map((svc) => {
-                  const active = selectedServiceId === svc.id;
-                  return (
-                    <button
-                      type="button"
-                      key={svc.id}
-                      onClick={() => setSelectedServiceId(svc.id)}
-                      className={`w-full text-left p-3.5 rounded-2xl border-2 transition-all flex items-center justify-between gap-3 ${
-                        active
-                          ? 'border-zinc-950 bg-zinc-950 text-white shadow-md'
-                          : 'border-zinc-200 bg-white hover:border-zinc-300 text-zinc-900'
-                      }`}
-                    >
-                      <div className="flex items-center gap-3 min-w-0">
-                        {svc.image_url && (
-                          <img
-                            src={svc.image_url}
-                            alt={svc.service_name}
-                            className="w-11 h-11 rounded-xl object-cover shrink-0"
-                          />
-                        )}
-                        <div className="min-w-0">
-                          <div className="font-bold text-sm truncate">{svc.service_name}</div>
-                          <div
-                            className={`text-xs mt-0.5 flex items-center gap-1 ${
-                              active ? 'text-zinc-300' : 'text-zinc-500'
-                            }`}
-                          >
-                            <Clock className="w-3 h-3" />
-                            {svc.duration_minutes} {t.min}
-                          </div>
-                        </div>
-                      </div>
-                      <div className="font-black text-sm shrink-0">
-                        {svc.price_dh} {currency}
-                      </div>
-                    </button>
-                  );
-                })}
-              </div>
-            </section>
-          )}
-
-          {/* STAFF (ONLY SHOWN IF SHOP HAS STAFF) */}
-          {staffMembers.length > 0 && (
-            <section className="bg-white rounded-3xl shadow-sm border border-zinc-200/80 p-5">
-              <h2 className="text-sm font-black text-zinc-900 uppercase tracking-wider mb-3.5 flex items-center gap-2">
-                <User className="w-4 h-4 text-amber-500" />
-                {staffStepNum}. {t.stepStaff}
-              </h2>
-              <div className="flex flex-wrap gap-2">
-                <button
-                  type="button"
-                  onClick={() => setSelectedStaffId(null)}
-                  className={`px-3.5 py-2 rounded-xl text-xs font-bold border transition-all ${
-                    selectedStaffId === null
-                      ? 'bg-zinc-950 text-white border-zinc-950'
-                      : 'bg-zinc-50 text-zinc-700 border-zinc-200 hover:border-zinc-400'
-                  }`}
-                >
-                  {t.firstAvailable}
-                </button>
-                {staffMembers.map((st) => (
-                  <button
-                    type="button"
-                    key={st.id}
-                    onClick={() => setSelectedStaffId(st.id)}
-                    className={`px-3.5 py-2 rounded-xl text-xs font-bold border transition-all ${
-                      selectedStaffId === st.id
-                        ? 'bg-zinc-950 text-white border-zinc-950'
-                        : 'bg-zinc-50 text-zinc-700 border-zinc-200 hover:border-zinc-400'
-                    }`}
-                  >
-                    {st.name}
-                  </button>
-                ))}
-              </div>
-            </section>
-          )}
-
-          {/* DATE & TIME SLOTS */}
-          <section className="bg-white rounded-3xl shadow-sm border border-zinc-200/80 p-5">
-            <h2 className="text-sm font-black text-zinc-900 uppercase tracking-wider mb-3.5 flex items-center gap-2">
-              <Calendar className="w-4 h-4 text-amber-500" />
-              {dateStepNum}. {t.stepDate}
-            </h2>
-
-            <div className="flex gap-2 overflow-x-auto pb-2 -mx-1 px-1">
-              {upcomingDays.map((day) => {
-                const active = selectedDate === day.dateStr;
-                return (
-                  <button
-                    type="button"
-                    key={day.dateStr}
-                    onClick={() => {
-                      setSelectedDate(day.dateStr);
-                      setSelectedSlot(null);
-                    }}
-                    className={`shrink-0 w-16 py-2.5 rounded-2xl border text-center transition-all ${
-                      active
-                        ? 'bg-zinc-950 text-white border-zinc-950 shadow-md'
-                        : day.isClosed
-                          ? 'bg-zinc-100 text-zinc-400 border-zinc-200'
-                          : 'bg-white text-zinc-800 border-zinc-200 hover:border-zinc-400'
-                    }`}
-                  >
-                    <div className="text-[10px] font-bold uppercase opacity-75">
-                      {day.isToday ? t.today : t.shortDays[day.dayOfWeek]}
-                    </div>
-                    <div className="text-lg font-black leading-tight mt-0.5">{day.dayNum}</div>
-                    <div className="text-[10px] font-semibold opacity-70">
-                      {t.shortMonths[day.monthIdx]}
-                    </div>
-                  </button>
-                );
-              })}
-            </div>
-
-            <div className="mt-4">
-              {isLoadingSlots ? (
-                <div className="py-6 flex justify-center">
-                  <div className="w-6 h-6 border-2 border-zinc-300 border-t-zinc-900 rounded-full animate-spin" />
-                </div>
-              ) : availableSlots.isClosed ? (
-                <p className="text-sm text-zinc-500 text-center py-4 bg-zinc-50 rounded-2xl">
-                  {t.closedDay}
-                </p>
-              ) : availableSlots.slots.length === 0 ? (
-                <p className="text-sm text-zinc-500 text-center py-4 bg-zinc-50 rounded-2xl">
-                  {t.noSlots}
-                </p>
-              ) : (
-                <div className="grid grid-cols-3 sm:grid-cols-4 gap-2">
-                  {availableSlots.slots.map((slot) => {
-                    const active = selectedSlot === slot;
+      {/* MAIN 2-COLUMN WORKSPACE */}
+      <main className="max-w-5xl mx-auto px-4 sm:px-6 pt-6 grid lg:grid-cols-[1fr_340px] gap-6 items-start">
+        {/* LEFT COLUMN: ACTIVE STEP */}
+        <div className="bg-white rounded-3xl shadow-sm border border-slate-200/80 p-5 sm:p-7">
+          {/* STEP 1: SERVICE & TEAM */}
+          {step === 1 && (
+            <div className="space-y-6">
+              <div>
+                <h2 className="text-lg font-black text-slate-950 flex items-center gap-2 mb-4">
+                  <Sparkles className="w-5 h-5 text-amber-500" />
+                  {t.chooseService}
+                </h2>
+                <div className="grid sm:grid-cols-2 gap-3">
+                  {services.map((svc) => {
+                    const active = selectedServiceId === svc.id;
                     return (
                       <button
                         type="button"
-                        key={slot}
-                        onClick={() => setSelectedSlot(slot)}
-                        className={`py-2.5 rounded-xl text-sm font-bold border transition-all ${
+                        key={svc.id}
+                        onClick={() => setSelectedServiceId(svc.id)}
+                        className={`text-left p-4 rounded-2xl border-2 transition-all flex flex-col justify-between gap-3 ${
                           active
-                            ? 'bg-amber-400 text-zinc-950 border-amber-500 shadow-sm'
-                            : 'bg-zinc-50 text-zinc-800 border-zinc-200 hover:border-zinc-400'
+                            ? 'border-slate-950 bg-slate-950 text-white shadow-lg'
+                            : 'border-slate-200 bg-slate-50/50 hover:border-slate-400 text-slate-900'
                         }`}
                       >
-                        {slot}
+                        <div className="flex items-start gap-3">
+                          {svc.image_url && (
+                            <img
+                              src={svc.image_url}
+                              alt={svc.service_name}
+                              className="w-12 h-12 rounded-xl object-cover shrink-0"
+                            />
+                          )}
+                          <div className="min-w-0 flex-1">
+                            <div className="font-bold text-sm leading-snug">{svc.service_name}</div>
+                            <div
+                              className={`text-xs mt-1 flex items-center gap-1 ${
+                                active ? 'text-slate-300' : 'text-slate-500'
+                              }`}
+                            >
+                              <Clock className="w-3.5 h-3.5" />
+                              {svc.duration_minutes} {t.min}
+                            </div>
+                          </div>
+                        </div>
+                        <div className="flex items-center justify-between pt-2 border-t border-current/10">
+                          <span className="font-black text-base">
+                            {svc.price_dh} {currency}
+                          </span>
+                          <span
+                            className={`w-5 h-5 rounded-full flex items-center justify-center ${
+                              active ? 'bg-amber-400 text-slate-950' : 'border border-slate-300'
+                            }`}
+                          >
+                            {active && <Check className="w-3.5 h-3.5" />}
+                          </span>
+                        </div>
                       </button>
                     );
                   })}
                 </div>
+              </div>
+
+              {staffMembers.length > 0 && (
+                <div className="pt-4 border-t border-slate-100">
+                  <h3 className="text-sm font-black text-slate-900 mb-3 flex items-center gap-2">
+                    <User className="w-4 h-4 text-amber-500" />
+                    {t.chooseStaff}
+                  </h3>
+                  <div className="flex flex-wrap gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setSelectedStaffId(null)}
+                      className={`px-4 py-2.5 rounded-xl text-xs font-bold border transition-all ${
+                        selectedStaffId === null
+                          ? 'bg-slate-950 text-white border-slate-950 shadow-sm'
+                          : 'bg-slate-50 text-slate-700 border-slate-200 hover:border-slate-400'
+                      }`}
+                    >
+                      {t.firstAvailable}
+                    </button>
+                    {staffMembers.map((st) => (
+                      <button
+                        type="button"
+                        key={st.id}
+                        onClick={() => setSelectedStaffId(st.id)}
+                        className={`px-4 py-2.5 rounded-xl text-xs font-bold border transition-all ${
+                          selectedStaffId === st.id
+                            ? 'bg-slate-950 text-white border-slate-950 shadow-sm'
+                            : 'bg-slate-50 text-slate-700 border-slate-200 hover:border-slate-400'
+                        }`}
+                      >
+                        {st.name}
+                      </button>
+                    ))}
+                  </div>
+                </div>
               )}
-            </div>
-          </section>
 
-          {/* CUSTOMER DETAILS */}
-          <section className="bg-white rounded-3xl shadow-sm border border-zinc-200/80 p-5 space-y-3.5">
-            <h2 className="text-sm font-black text-zinc-900 uppercase tracking-wider flex items-center gap-2">
-              <Phone className="w-4 h-4 text-amber-500" />
-              {detailsStepNum}. {t.stepDetails}
-            </h2>
-
-            <div>
-              <label className="block text-xs font-bold text-zinc-600 mb-1">{t.fullName}</label>
-              <div className="relative">
-                <User className="w-4 h-4 text-zinc-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
-                <input
-                  type="text"
-                  required
-                  value={customerName}
-                  onChange={(e) => setCustomerName(e.target.value)}
-                  placeholder={t.fullNamePlaceholder}
-                  className="w-full pl-10 pr-4 py-3 rounded-xl border border-zinc-200 bg-zinc-50 focus:bg-white focus:border-zinc-900 outline-none text-sm font-medium text-zinc-900"
-                />
+              <div className="hidden lg:flex justify-end pt-2">
+                <button
+                  type="button"
+                  onClick={() => setStep(2)}
+                  className="px-7 py-3.5 rounded-2xl bg-slate-950 hover:bg-slate-800 text-white font-black text-sm flex items-center gap-2 shadow-md"
+                >
+                  {t.continueBtn}
+                  <ArrowRight className="w-4 h-4 text-amber-400" />
+                </button>
               </div>
             </div>
+          )}
 
-            <div>
-              <label className="block text-xs font-bold text-zinc-600 mb-1">{t.phone}</label>
-              <div className="relative">
-                <Phone className="w-4 h-4 text-zinc-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
-                <input
-                  type="tel"
-                  required
-                  value={customerPhone}
-                  onChange={(e) => setCustomerPhone(e.target.value)}
-                  placeholder={t.phonePlaceholder}
-                  className="w-full pl-10 pr-4 py-3 rounded-xl border border-zinc-200 bg-zinc-50 focus:bg-white focus:border-zinc-900 outline-none text-sm font-medium text-zinc-900"
-                />
+          {/* STEP 2: DATE & GROUPED TIME SLOTS */}
+          {step === 2 && (
+            <div className="space-y-6">
+              <div>
+                <div className="flex items-center justify-between mb-3.5">
+                  <h2 className="text-lg font-black text-slate-950 flex items-center gap-2">
+                    <Calendar className="w-5 h-5 text-amber-500" />
+                    {t.chooseDate}
+                  </h2>
+                  {services.length > 0 && (
+                    <button
+                      type="button"
+                      onClick={() => setStep(1)}
+                      className="text-xs font-bold text-slate-500 hover:text-slate-900 flex items-center gap-1"
+                    >
+                      <ArrowLeft className="w-3.5 h-3.5" /> {t.backBtn}
+                    </button>
+                  )}
+                </div>
+
+                <div className="flex gap-2 overflow-x-auto pb-2 -mx-1 px-1">
+                  {upcomingDays.map((day) => {
+                    const active = selectedDate === day.dateStr;
+                    return (
+                      <button
+                        type="button"
+                        key={day.dateStr}
+                        onClick={() => {
+                          setSelectedDate(day.dateStr);
+                          setSelectedSlot(null);
+                        }}
+                        className={`shrink-0 w-16 py-2.5 rounded-2xl border text-center transition-all ${
+                          active
+                            ? 'bg-slate-950 text-white border-slate-950 shadow-md'
+                            : day.isClosed
+                              ? 'bg-slate-100 text-slate-400 border-slate-200'
+                              : 'bg-white text-slate-800 border-slate-200 hover:border-slate-400'
+                        }`}
+                      >
+                        <div className="text-[10px] font-bold uppercase opacity-75">
+                          {day.isToday ? t.today : t.shortDays[day.dayOfWeek]}
+                        </div>
+                        <div className="text-lg font-black leading-tight mt-0.5">{day.dayNum}</div>
+                        <div className="text-[10px] font-semibold opacity-70">
+                          {t.shortMonths[day.monthIdx]}
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <div className="pt-4 border-t border-slate-100">
+                <h3 className="text-sm font-black text-slate-900 mb-3.5 flex items-center gap-2">
+                  <Clock className="w-4 h-4 text-amber-500" />
+                  {t.chooseTime}
+                </h3>
+
+                {isLoadingSlots ? (
+                  <div className="py-10 flex justify-center">
+                    <div className="w-6 h-6 border-2 border-slate-300 border-t-slate-900 rounded-full animate-spin" />
+                  </div>
+                ) : availableSlots.isClosed ? (
+                  <p className="text-sm text-slate-500 text-center py-6 bg-slate-50 rounded-2xl">
+                    {t.closedDay}
+                  </p>
+                ) : availableSlots.slots.length === 0 ? (
+                  <p className="text-sm text-slate-500 text-center py-6 bg-slate-50 rounded-2xl">
+                    {t.noSlots}
+                  </p>
+                ) : (
+                  <div className="space-y-5">
+                    {[
+                      { label: t.morning, icon: Sun, slots: groupedSlots.morning },
+                      { label: t.afternoon, icon: Sunset, slots: groupedSlots.afternoon },
+                      { label: t.evening, icon: Moon, slots: groupedSlots.evening },
+                    ]
+                      .filter((g) => g.slots.length > 0)
+                      .map((group) => {
+                        const Icon = group.icon;
+                        return (
+                          <div key={group.label}>
+                            <div className="text-xs font-bold text-slate-500 uppercase tracking-wider mb-2 flex items-center gap-1.5">
+                              <Icon className="w-3.5 h-3.5 text-amber-500" />
+                              {group.label}
+                            </div>
+                            <div className="grid grid-cols-3 sm:grid-cols-5 gap-2">
+                              {group.slots.map((slot) => {
+                                const active = selectedSlot === slot;
+                                return (
+                                  <button
+                                    type="button"
+                                    key={slot}
+                                    onClick={() => setSelectedSlot(slot)}
+                                    className={`py-2.5 rounded-xl text-sm font-bold border transition-all ${
+                                      active
+                                        ? 'bg-amber-400 text-slate-950 border-amber-500 shadow-sm scale-[1.02]'
+                                        : 'bg-slate-50 text-slate-800 border-slate-200 hover:border-slate-400 hover:bg-white'
+                                    }`}
+                                  >
+                                    {slot}
+                                  </button>
+                                );
+                              })}
+                            </div>
+                          </div>
+                        );
+                      })}
+                  </div>
+                )}
+              </div>
+
+              <div className="hidden lg:flex justify-end pt-2">
+                <button
+                  type="button"
+                  disabled={!selectedSlot}
+                  onClick={() => setStep(3)}
+                  className="px-7 py-3.5 rounded-2xl bg-slate-950 hover:bg-slate-800 disabled:opacity-40 text-white font-black text-sm flex items-center gap-2 shadow-md"
+                >
+                  {t.continueBtn}
+                  <ArrowRight className="w-4 h-4 text-amber-400" />
+                </button>
               </div>
             </div>
+          )}
 
-            <div>
-              <label className="block text-xs font-bold text-zinc-600 mb-1">{t.notes}</label>
-              <div className="relative">
-                <StickyNote className="w-4 h-4 text-zinc-400 absolute left-3.5 top-3.5" />
-                <textarea
-                  rows={2}
-                  value={notes}
-                  onChange={(e) => setNotes(e.target.value)}
-                  placeholder={t.notesPlaceholder}
-                  className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-zinc-200 bg-zinc-50 focus:bg-white focus:border-zinc-900 outline-none text-sm font-medium text-zinc-900 resize-none"
-                />
+          {/* STEP 3: CUSTOMER DETAILS */}
+          {step === 3 && (
+            <form id="booking-confirm-form" onSubmit={handleConfirmBooking} className="space-y-4">
+              <div className="flex items-center justify-between mb-2">
+                <h2 className="text-lg font-black text-slate-950 flex items-center gap-2">
+                  <Phone className="w-5 h-5 text-amber-500" />
+                  {t.yourDetails}
+                </h2>
+                <button
+                  type="button"
+                  onClick={() => setStep(2)}
+                  className="text-xs font-bold text-slate-500 hover:text-slate-900 flex items-center gap-1"
+                >
+                  <ArrowLeft className="w-3.5 h-3.5" /> {t.backBtn}
+                </button>
               </div>
-            </div>
 
-            <button
-              type="submit"
-              disabled={isSubmitting || !selectedSlot}
-              className="w-full py-4 rounded-2xl bg-zinc-950 hover:bg-zinc-800 disabled:opacity-40 text-white font-black text-sm flex items-center justify-center gap-2 shadow-lg transition-all active:scale-[0.98]"
-            >
-              {isSubmitting ? t.booking : t.confirmBtn}
-              {!isSubmitting && <ArrowRight className="w-4 h-4 text-amber-400" />}
-            </button>
-          </section>
-        </form>
+              <div>
+                <label className="block text-xs font-bold text-slate-600 mb-1.5">{t.fullName}</label>
+                <div className="relative">
+                  <User className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                  <input
+                    type="text"
+                    required
+                    value={customerName}
+                    onChange={(e) => setCustomerName(e.target.value)}
+                    placeholder={t.fullNamePlaceholder}
+                    className="w-full pl-10 pr-4 py-3.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-slate-950 outline-none text-sm font-semibold text-slate-900"
+                  />
+                </div>
+              </div>
 
-        {barber.queue_enabled && (
-          <div className="text-center pt-1">
-            <Link
-              href={`/q/${barber.id}`}
-              className="text-xs font-bold text-zinc-500 hover:text-zinc-900 underline underline-offset-4"
-            >
-              {t.walkInLink}
-            </Link>
+              <div>
+                <label className="block text-xs font-bold text-slate-600 mb-1.5">{t.phone}</label>
+                <div className="relative">
+                  <Phone className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                  <input
+                    type="tel"
+                    required
+                    value={customerPhone}
+                    onChange={(e) => setCustomerPhone(e.target.value)}
+                    placeholder={t.phonePlaceholder}
+                    className="w-full pl-10 pr-4 py-3.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-slate-950 outline-none text-sm font-semibold text-slate-900"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-slate-600 mb-1.5">{t.notes}</label>
+                <div className="relative">
+                  <StickyNote className="w-4 h-4 text-slate-400 absolute left-3.5 top-3.5" />
+                  <textarea
+                    rows={3}
+                    value={notes}
+                    onChange={(e) => setNotes(e.target.value)}
+                    placeholder={t.notesPlaceholder}
+                    className="w-full pl-10 pr-4 py-3 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-slate-950 outline-none text-sm font-medium text-slate-900 resize-none"
+                  />
+                </div>
+              </div>
+
+              <button
+                type="submit"
+                disabled={isSubmitting || !selectedSlot}
+                className="w-full py-4 rounded-2xl bg-slate-950 hover:bg-slate-800 disabled:opacity-40 text-white font-black text-sm flex items-center justify-center gap-2 shadow-lg transition-all active:scale-[0.98] mt-2"
+              >
+                {isSubmitting ? t.booking : t.confirmBtn}
+                {!isSubmitting && <ArrowRight className="w-4 h-4 text-amber-400" />}
+              </button>
+            </form>
+          )}
+        </div>
+
+        {/* RIGHT COLUMN: STICKY LIVE SUMMARY CARD (DESKTOP) */}
+        <aside className="bg-white rounded-3xl shadow-sm border border-slate-200/80 p-5 lg:sticky lg:top-6 space-y-4">
+          <div className="text-xs font-black uppercase tracking-wider text-slate-400">
+            {t.summaryTitle}
           </div>
-        )}
+
+          <div className="space-y-3 text-sm">
+            <div className="flex justify-between gap-2">
+              <span className="text-slate-500">{t.waService}</span>
+              <span className="font-bold text-slate-900 text-right">
+                {selectedService?.service_name || t.defaultServiceName}
+              </span>
+            </div>
+            {staffMembers.length > 0 && (
+              <div className="flex justify-between gap-2">
+                <span className="text-slate-500">{t.waStaff}</span>
+                <span className="font-bold text-slate-900">{selectedStaffName}</span>
+              </div>
+            )}
+            <div className="flex justify-between gap-2">
+              <span className="text-slate-500">{t.waDate}</span>
+              <span className="font-bold text-slate-900">{selectedDate}</span>
+            </div>
+            <div className="flex justify-between gap-2">
+              <span className="text-slate-500">{t.waTime}</span>
+              <span className="font-bold text-amber-600">
+                {selectedSlot || t.notSelected}
+              </span>
+            </div>
+          </div>
+
+          <div className="pt-3.5 border-t border-slate-100 flex items-center justify-between">
+            <span className="text-xs font-bold text-slate-500 uppercase">{t.totalLabel}</span>
+            <span className="text-xl font-black text-slate-950">
+              {selectedService ? `${selectedService.price_dh} ${currency}` : '—'}
+            </span>
+          </div>
+
+          {barber.queue_enabled && (
+            <div className="pt-2 text-center border-t border-slate-100">
+              <Link
+                href={`/q/${barber.id}`}
+                className="text-xs font-bold text-slate-500 hover:text-slate-900 underline underline-offset-4"
+              >
+                {t.walkInLink}
+              </Link>
+            </div>
+          )}
+        </aside>
       </main>
+
+      {/* STICKY MOBILE BOTTOM ACTION BAR */}
+      {step < 3 && (
+        <div className="lg:hidden fixed bottom-0 left-0 right-0 bg-white/95 backdrop-blur-md border-t border-slate-200 px-4 py-3.5 z-40">
+          <div className="max-w-lg mx-auto flex items-center justify-between gap-4">
+            <div>
+              <div className="text-[11px] font-bold text-slate-400 uppercase">{t.totalLabel}</div>
+              <div className="text-base font-black text-slate-950">
+                {selectedService ? `${selectedService.price_dh} ${currency}` : '—'}
+              </div>
+            </div>
+            <button
+              type="button"
+              disabled={step === 2 && !selectedSlot}
+              onClick={() => setStep(step === 1 ? 2 : 3)}
+              className="px-6 py-3 rounded-2xl bg-slate-950 hover:bg-slate-800 disabled:opacity-40 text-white font-black text-sm flex items-center gap-2 shadow-md active:scale-95"
+            >
+              {t.continueBtn}
+              <ArrowRight className="w-4 h-4 text-amber-400" />
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
