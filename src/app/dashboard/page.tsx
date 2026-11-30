@@ -92,7 +92,7 @@ export default function Dashboard() {
   const [isLoading, setIsLoading] = useState(true);
   const [isApproved, setIsApproved] = useState(false);
   
-  const [activeTab, setActiveTab] = useState<'queue' | 'appointments' | 'clients' | 'settings'>('queue');
+  const [activeTab, setActiveTab] = useState<'queue' | 'appointments' | 'clients' | 'settings'>('appointments');
 
   const [needsOnboarding, setNeedsOnboarding] = useState(false);
   const [onboardShopName, setOnboardShopName] = useState('');
@@ -402,7 +402,7 @@ export default function Dashboard() {
         return;
       }
 
-      if (barber.approval_status === 'pending') {
+      if (barber.approval_status === 'rejected') {
         setIsApproved(false);
         setIsLoading(false);
         return;
@@ -606,7 +606,7 @@ export default function Dashboard() {
       user_id: userId,
       shop_name: onboardShopName,
       owner_name: onboardOwnerName,
-      approval_status: 'pending'
+      approval_status: 'approved'
     }]).select().single();
 
     if (error) {
