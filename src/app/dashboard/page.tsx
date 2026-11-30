@@ -108,12 +108,16 @@ export default function Dashboard() {
   const [copied, setCopied] = useState(false);
   
   const [isOpen, setIsOpen] = useState<boolean>(true);
+  const [queueEnabled, setQueueEnabled] = useState<boolean>(false);
   const [isToggling, setIsToggling] = useState(false);
   const [lang, setLang] = useState<'fr' | 'en'>('fr');
 
   useEffect(() => {
+    const urlLang = new URLSearchParams(window.location.search).get('lang');
     const saved = localStorage.getItem('noubba_lang');
-    if (saved === 'en' || saved === 'fr') setLang(saved);
+    if (urlLang === 'en' || urlLang === 'fr') { setLang(urlLang); localStorage.setItem('noubba_lang', urlLang); }
+    else if (saved === 'en' || saved === 'fr') setLang(saved);
+    else if (navigator.language?.toLowerCase().startsWith('en')) setLang('en');
   }, []);
 
   const toggleLanguage = () => {
@@ -412,6 +416,7 @@ export default function Dashboard() {
       setShopName(barber.shop_name);
       setOwnerName(barber.owner_name); 
       setBarberId(barber.id);
+      setQueueEnabled(Boolean(barber.queue_enabled));
       setIsOpen(barber.is_open ?? true); 
       setLocation(barber.location || '');
       setProfileImage(barber.profile_image_url || '');
@@ -565,7 +570,7 @@ export default function Dashboard() {
     const toastId = toast.loading("Création de votre fauteuil...");
     const { data, error } = await supabase.from('staff').insert([{
       barber_id: barberId,
-      name: ownerName.trim() || 'Coiffeur Principal',
+      name: ownerName.trim() || 'Primary Staff',
       access_pin: '1234',
       is_available: true
     }]).select();
@@ -614,7 +619,7 @@ export default function Dashboard() {
     } else if (newBarber) {
       await supabase.from('staff').insert([{
         barber_id: newBarber.id,
-        name: onboardOwnerName.trim() || 'Coiffeur Principal',
+        name: onboardOwnerName.trim() || 'Primary Staff',
         access_pin: '1234',
         is_available: true
       }]);
@@ -937,8 +942,8 @@ export default function Dashboard() {
             <div className="bg-white border border-slate-200 rounded-2xl p-4 flex items-center gap-4">
               <div className="w-10 h-10 bg-slate-50 rounded-xl flex items-center justify-center shrink-0"><Store className="w-5 h-5 text-slate-400" /></div>
               <div className="flex-1">
-                <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-0.5">Nom du Salon</label>
-                <input type="text" required value={onboardShopName} onChange={(e) => setOnboardShopName(e.target.value)} className="w-full bg-transparent border-none p-0 text-base font-bold text-slate-900 placeholder-slate-300 focus:ring-0 outline-none" placeholder="Barber Pro" />
+                <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-0.5">{lang === 'fr' ? "Nom de l'entreprise" : 'Business Name'}</label>
+                <input type="text" required value={onboardShopName} onChange={(e) => setOnboardShopName(e.target.value)} className="w-full bg-transparent border-none p-0 text-base font-bold text-slate-900 placeholder-slate-300 focus:ring-0 outline-none" placeholder="Studio Atlas" />
               </div>
             </div>
             <div className="bg-white border border-slate-200 rounded-2xl p-4 flex items-center gap-4">
@@ -1026,7 +1031,7 @@ export default function Dashboard() {
               isOpen ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30' : 'bg-white/10 text-slate-300 border border-white/20'
             }`}
           >
-            <Power className="w-4 h-4 shrink-0" /> <span className="truncate">{isOpen ? 'Salon Ouvert' : 'Salon Fermé'}</span>
+            <Power className="w-4 h-4 shrink-0" /> <span className="truncate">{lang === 'fr' ? (isOpen ? 'Ouvert' : 'Ferm\u00e9') : (isOpen ? 'Open' : 'Closed')}</span>
           </button>
           
           <div className="flex items-center gap-2">
@@ -1037,7 +1042,7 @@ export default function Dashboard() {
                 title="Cliquer pour activer le son des alertes"
               >
                 <VolumeX className="w-4 h-4 text-slate-400" />
-                <span className="hidden sm:inline">Activer le son</span>
+                <span className="hidden sm:inline">{lang === 'fr' ? 'Activer le son' : 'Enable Sound'}</span>
               </button>
             ) : (
               <div className="flex items-center gap-1 bg-emerald-500/20 border border-emerald-500/30 rounded-full px-2.5 py-1.5 backdrop-blur-md shadow-sm">
@@ -1047,7 +1052,7 @@ export default function Dashboard() {
                   title="Tester le son du salon"
                 >
                   <Volume2 className="w-4 h-4 text-emerald-400" />
-                  <span className="hidden sm:inline">Son Activé</span>
+                  <span className="hidden sm:inline">{lang === 'fr' ? 'Son Activ\u00e9' : 'Sound On'}</span>
                 </button>
                 <button
                   onClick={toggleSound}
@@ -1084,7 +1089,7 @@ export default function Dashboard() {
           )}
           <div className="min-w-0 flex-1">
             <h1 className="text-2xl font-black text-white tracking-tight leading-none mb-1 truncate">
-              Bonjour, {ownerName ? ownerName.split(' ')[0] : ''}
+              {lang === 'fr' ? 'Bonjour, ' : 'Hello, '}{ownerName ? ownerName.split(' ')[0] : ''}
             </h1>
             <p className="text-slate-400 font-medium text-xs truncate">{shopName}</p>
           </div>
@@ -1422,6 +1427,9 @@ export default function Dashboard() {
             staff={staff}
 
 
+            queueEnabled={queueEnabled}
+            onQueueEnabledChange={setQueueEnabled}
+            onOpenSettings={() => setActiveTab('settings')}
             onCheckedInToQueue={() => setActiveTab('queue')}
 
 
@@ -1436,8 +1444,8 @@ export default function Dashboard() {
           <div className="animate-in fade-in duration-300">
             <div className="flex justify-between items-end mb-4 px-2">
               <div>
-                <h2 className="text-2xl font-black text-slate-900 tracking-tight">Carnet Clients</h2>
-                <p className="text-xs font-bold text-slate-400 mt-0.5">{clientDirectory.length} client(s) enregistré(s) • Notes & Historique</p>
+                <h2 className="text-2xl font-black text-slate-900 tracking-tight">{lang === 'fr' ? 'Carnet Clients' : 'Client Directory'}</h2>
+                <p className="text-xs font-bold text-slate-400 mt-0.5">{clientDirectory.length} {lang === 'fr' ? 'client(s) enregistr\u00e9(s) \u2022 Notes & Historique' : 'saved client(s) \u2022 Notes & History'}</p>
               </div>
             </div>
 
@@ -1447,7 +1455,7 @@ export default function Dashboard() {
                 type="text"
                 value={clientSearch}
                 onChange={(e) => setClientSearch(e.target.value)}
-                placeholder="Rechercher par nom, téléphone ou note (ex: dégradé)..."
+                placeholder={lang === 'fr' ? 'Rechercher par nom, t\u00e9l\u00e9phone ou note...' : 'Search by name, phone, or note...'}
                 className="w-full bg-transparent border-none p-0 text-sm font-bold text-slate-900 placeholder-slate-400 outline-none"
               />
               {clientSearch && (
@@ -1539,7 +1547,7 @@ export default function Dashboard() {
                             autoFocus
                             value={noteDraft}
                             onChange={(e) => setNoteDraft(e.target.value)}
-                            placeholder="Ex: Dégradé à blanc, ciseaux au dessus, thé sans sucre..."
+                            placeholder={lang === 'fr' ? 'Notes ou pr\u00e9f\u00e9rences du client...' : 'Client preferences or notes...'}
                             className="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs font-bold text-slate-900 outline-none focus:border-slate-900"
                           />
                           <div className="flex justify-end gap-2">
@@ -1571,13 +1579,13 @@ export default function Dashboard() {
         {activeTab === 'settings' && (
           <div className="animate-in fade-in slide-in-from-right-4 duration-300">
             <h2 className="text-2xl font-black text-slate-900 mb-6 tracking-tight flex items-center gap-2 px-2">
-              <Settings className="w-6 h-6 text-slate-400" /> Paramètres
+              <Settings className="w-6 h-6 text-slate-400" /> {lang === 'fr' ? 'Param\u00e8tres' : 'Settings'}
             </h2>
 
             <div className="bg-white p-5 rounded-3xl shadow-sm border border-slate-100 mb-6">
               <div className="flex items-center gap-2 mb-4">
                 <Store className="w-5 h-5 text-blue-500" />
-                <h4 className="text-lg font-black text-slate-900">Identité du Salon</h4>
+                <h4 className="text-lg font-black text-slate-900">{lang === 'fr' ? 'Identit\u00e9 de l\'entreprise' : 'Business Profile'}</h4>
               </div>
               <form onSubmit={handleUpdateProfile} className="space-y-4">
                 <div className="bg-slate-50 border border-slate-200 rounded-2xl p-3 relative overflow-hidden flex items-center gap-4">
@@ -1591,13 +1599,13 @@ export default function Dashboard() {
                     )}
                   </div>
                   <div>
-                    <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-0.5">Photo Profil</label>
+                    <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-0.5">{lang === 'fr' ? 'Logo / Photo' : 'Logo / Photo'}</label>
                     <p className="text-sm font-bold text-slate-900">{uploadingImage ? 'Téléchargement...' : 'Appuyez pour modifier'}</p>
                   </div>
                 </div>
 
                 <div className="bg-slate-50 border border-slate-200 rounded-2xl p-3 focus-within:border-slate-900 focus-within:ring-1">
-                  <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1">Lien Google Maps</label>
+                  <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1">{lang === 'fr' ? 'Lien Google Maps' : 'Google Maps Link'}</label>
                   <div className="flex items-center gap-2">
                     <MapPin className="w-4 h-4 text-slate-400 shrink-0" />
                     <input type="url" value={location} onChange={(e)=>setLocation(e.target.value)} placeholder="http://googleusercontent.com..." className="w-full bg-transparent border-none p-0 text-sm font-bold text-slate-900 focus:ring-0 outline-none" />
@@ -1615,7 +1623,7 @@ export default function Dashboard() {
                 <div className="flex items-center gap-2">
                   <Clock className="w-5 h-5 text-emerald-500" />
                   <div>
-                    <h4 className="text-lg font-black text-slate-900 leading-tight">Horaires d'Ouverture</h4>
+                    <h4 className="text-lg font-black text-slate-900 leading-tight">{lang === 'fr' ? 'Horaires d\'Ouverture' : 'Opening Hours'}</h4>
                     <p className="text-[11px] font-medium text-slate-400">Planning hebdomadaire affiché aux clients</p>
                   </div>
                 </div>
@@ -1684,7 +1692,7 @@ export default function Dashboard() {
             <div className="bg-white p-5 rounded-3xl shadow-sm border border-slate-100 mb-6">
               <div className="flex items-center gap-2 mb-4">
                 <Scissors className="w-5 h-5 text-amber-500" />
-                <h4 className="text-lg font-black text-slate-900">Carte des Prestations</h4>
+                <h4 className="text-lg font-black text-slate-900">{lang === 'fr' ? 'Prestations & Tarifs' : 'Services & Pricing'}</h4>
               </div>
               
               <form onSubmit={handleAddService} className="grid grid-cols-2 gap-3 mb-6 bg-slate-50 border border-slate-200 rounded-2xl p-4">
@@ -1699,16 +1707,16 @@ export default function Dashboard() {
                     )}
                   </div>
                   <div className="flex-1">
-                    <label className="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1">Nom du service</label>
-                    <input type="text" required value={newServiceName} onChange={(e)=>setNewServiceName(e.target.value)} placeholder="Coupe Standard" className="w-full bg-white border border-slate-200 rounded-lg p-2 text-sm font-bold text-slate-900 outline-none" />
+                    <label className="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1">{lang === 'fr' ? 'Nom du service' : 'Service Name'}</label>
+                    <input type="text" required value={newServiceName} onChange={(e)=>setNewServiceName(e.target.value)} placeholder={lang === 'fr' ? 'Ex: Consultation / Coupe' : 'Ex: Consultation / Standard Service'} className="w-full bg-white border border-slate-200 rounded-lg p-2 text-sm font-bold text-slate-900 outline-none" />
                   </div>
                 </div>
                 <div>
-                  <label className="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1">Durée (min)</label>
+                  <label className="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1">{lang === 'fr' ? 'Dur\u00e9e (min)' : 'Duration (min)'}</label>
                   <input type="number" required min="1" value={newServiceDuration} onChange={(e)=>setNewServiceDuration(e.target.value)} placeholder="30" className="w-full bg-white border border-slate-200 rounded-lg p-2 text-sm font-bold text-slate-900 outline-none" />
                 </div>
                 <div>
-                  <label className="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1">Prix (DH)</label>
+                  <label className="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1">{lang === 'fr' ? 'Prix' : 'Price'}</label>
                   <input type="number" required min="0" value={newServicePrice} onChange={(e)=>setNewServicePrice(e.target.value)} placeholder="50" className="w-full bg-white border border-slate-200 rounded-lg p-2 text-sm font-bold text-slate-900 outline-none" />
                 </div>
                 <button type="submit" disabled={isAddingService || uploadingServiceImage} className="col-span-2 h-10 bg-slate-900 text-white font-bold rounded-lg mt-1 flex items-center justify-center gap-2 disabled:opacity-50">
@@ -1744,15 +1752,15 @@ export default function Dashboard() {
             <div className="bg-white p-5 rounded-3xl shadow-sm border border-slate-100 mb-6">
               <div className="flex items-center gap-2 mb-4">
                 <User className="w-5 h-5 text-emerald-500" />
-                <h4 className="text-lg font-black text-slate-900">L'Équipe & Accès Staff</h4>
+                <h4 className="text-lg font-black text-slate-900">{lang === 'fr' ? '\u00c9quipe & Membres' : 'Team & Staff'}</h4>
               </div>
               
               <form onSubmit={handleAddStaff} className="flex flex-col sm:flex-row gap-3 mb-6 bg-slate-50 border border-slate-200 rounded-2xl p-3">
                 <div className="flex-1">
-                  <input type="text" required value={newStaffName} onChange={(e)=>setNewStaffName(e.target.value)} placeholder="Prénom du coiffeur" className="w-full h-10 bg-white border border-slate-200 rounded-lg px-3 text-sm font-bold text-slate-900 outline-none" />
+                  <input type="text" required value={newStaffName} onChange={(e)=>setNewStaffName(e.target.value)} placeholder={lang === 'fr' ? 'Nom du membre' : 'Staff member name'} className="w-full h-10 bg-white border border-slate-200 rounded-lg px-3 text-sm font-bold text-slate-900 outline-none" />
                 </div>
                 <div className="w-full sm:w-32">
-                  <input type="text" maxLength={4} pattern="\d{4}" required value={newStaffPin} onChange={(e)=>setNewStaffPin(e.target.value.replace(/\D/g, ''))} placeholder="PIN (4 chiffres)" className="w-full h-10 bg-white border border-slate-200 rounded-lg px-3 text-sm font-bold text-slate-900 outline-none text-center tracking-widest" />
+                  <input type="text" maxLength={4} pattern="\d{4}" required value={newStaffPin} onChange={(e)=>setNewStaffPin(e.target.value.replace(/\D/g, ''))} placeholder={lang === 'fr' ? 'PIN (4 chiffres)' : '4-digit PIN'} className="w-full h-10 bg-white border border-slate-200 rounded-lg px-3 text-sm font-bold text-slate-900 outline-none text-center tracking-widest" />
                 </div>
                 <button type="submit" disabled={isAddingStaff} className="h-10 px-4 bg-slate-900 text-white font-bold rounded-lg flex items-center justify-center gap-2 disabled:opacity-50 shrink-0 w-full sm:w-auto">
                   <Plus className="w-4 h-4 text-emerald-400" /> Ajouter
@@ -1902,6 +1910,8 @@ export default function Dashboard() {
       </div>
 
       <div className="fixed bottom-0 left-0 right-0 h-16 bg-white border-t border-slate-200 flex items-center justify-around z-40 px-2 pb-safe">
+        {queueEnabled && (
+
         <button 
           onClick={() => setActiveTab('queue')} 
           className={`flex flex-col items-center justify-center w-20 transition-colors ${activeTab === 'queue' ? 'text-slate-900' : 'text-slate-400 hover:text-slate-600'}`}
@@ -1909,6 +1919,8 @@ export default function Dashboard() {
           <LayoutList className="w-5 h-5" />
           <span className="text-[9px] font-black mt-1 uppercase tracking-wider">File</span>
         </button>
+
+        )}
         
         <button
 
@@ -1948,6 +1960,9 @@ export default function Dashboard() {
           <span className="text-[9px] font-black mt-1 uppercase tracking-wider">Clients</span>
         </button>
 
+        {queueEnabled && (
+
+
         <Link 
           href="/analytics" 
           className="flex flex-col items-center justify-center w-20 transition-colors text-slate-400 hover:text-slate-600"
@@ -1956,12 +1971,15 @@ export default function Dashboard() {
           <span className="text-[9px] font-black mt-1 uppercase tracking-wider">Stats</span>
         </Link>
 
+
+        )}
+
         <button 
           onClick={() => setActiveTab('settings')} 
           className={`flex flex-col items-center justify-center w-20 transition-colors ${activeTab === 'settings' ? 'text-slate-900' : 'text-slate-400 hover:text-slate-600'}`}
         >
           <Settings className="w-5 h-5" />
-          <span className="text-[9px] font-black mt-1 uppercase tracking-wider">Réglages</span>
+          <span className="text-[9px] font-black mt-1 uppercase tracking-wider">{lang === 'fr' ? 'R\u00e9glages' : 'Settings'}</span>
         </button>
       </div>
 

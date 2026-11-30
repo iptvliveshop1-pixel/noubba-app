@@ -269,12 +269,6 @@ export default function Home() {
           <p className="text-slate-400 font-medium text-sm mb-8">{t.pwaSub}</p>
 
           <div className="flex flex-col gap-4">
-            <Link
-              href="/client/dashboard"
-              className="w-full h-16 bg-blue-600 hover:bg-blue-500 active:scale-[0.98] text-white font-black rounded-2xl transition-all shadow-xl shadow-blue-600/30 flex items-center justify-center gap-3 text-base"
-            >
-              <User className="w-5 h-5" /> {t.clientSpace}
-            </Link>
 
             <Link
               href="/login"

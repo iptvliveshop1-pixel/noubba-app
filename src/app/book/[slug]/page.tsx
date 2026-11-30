@@ -897,14 +897,16 @@ export default function PublicBookingPage() {
           </section>
         </form>
 
-        <div className="text-center pt-1">
-          <Link
-            href={`/q/${barber.id}`}
-            className="text-xs font-bold text-zinc-500 hover:text-zinc-900 underline underline-offset-4"
-          >
-            {t.walkInLink}
-          </Link>
-        </div>
+        {barber.queue_enabled && (
+          <div className="text-center pt-1">
+            <Link
+              href={`/q/${barber.id}`}
+              className="text-xs font-bold text-zinc-500 hover:text-zinc-900 underline underline-offset-4"
+            >
+              {t.walkInLink}
+            </Link>
+          </div>
+        )}
       </main>
     </div>
   );

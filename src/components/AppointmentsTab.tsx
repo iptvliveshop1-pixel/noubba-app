@@ -11,6 +11,7 @@ import {
   ExternalLink,
   MessageCircle,
   CheckCircle2,
+  Circle,
   XCircle,
   Ban,
   Plus,
@@ -23,6 +24,8 @@ import {
   Loader2,
   Save,
   Share2,
+  Tv,
+  ChevronRight,
 } from 'lucide-react';
 
 type AppointmentsTabProps = {
@@ -32,11 +35,18 @@ type AppointmentsTabProps = {
   lang: 'fr' | 'en';
   services: any[];
   staff: any[];
+  queueEnabled?: boolean;
+  onQueueEnabledChange?: (enabled: boolean) => void;
+  onOpenSettings?: () => void;
   onCheckedInToQueue?: () => void;
 };
 
 const translations = {
   fr: {
+    setupTitle: 'Configuration rapide (3 étapes)',
+    setupStep1: 'Ajoutez au moins 1 prestation (prix & durée)',
+    setupStep2: 'Renseignez votre numéro WhatsApp Pro',
+    setupStep3: 'Copiez et partagez votre lien de réservation',
     bookingLinkTitle: 'Lien de réservation',
     copyLink: 'Copier',
     copied: 'Copié !',
@@ -45,9 +55,12 @@ const translations = {
     settingsBtn: 'Réglages',
     settingsTitle: 'Paramètres de réservation',
     slugLabel: 'Lien personnalisé (slug)',
+    ownerPhoneLabel: 'Numéro WhatsApp Pro (reçoit les réservations)',
     currencyLabel: 'Devise',
-    countryCodeLabel: 'Indicatif WhatsApp',
-    intervalLabel: 'Intervalle des créneaux',
+    countryCodeLabel: 'Indicatif',
+    intervalLabel: 'Créneaux',
+    queueToggleLabel: "Mode File d'attente & Écran TV (optionnel)",
+    queueToggleDesc: 'Active la file sur place et le mode TV pour les clients sans rendez-vous.',
     saveSettings: 'Enregistrer',
     saving: 'Enregistrement...',
     settingsSaved: 'Paramètres de réservation mis à jour !',
@@ -57,11 +70,12 @@ const translations = {
     kpiPending: 'À confirmer',
     dayView: 'Par jour',
     upcomingView: 'Tous à venir',
-    addBtn: '+ Bloquer / Ajouter',
+    addBtn: 'Bloquer / Ajouter',
     today: 'Auj.',
     noBookingsDay: 'Aucun rendez-vous prévu pour cette date.',
     noBookingsUpcoming: 'Aucun rendez-vous à venir pour le moment.',
-    shareHint: 'Partagez votre lien sur Instagram, Google Maps ou WhatsApp pour recevoir vos premières réservations.',
+    shareHint:
+      'Partagez votre lien sur Instagram, Google Maps ou WhatsApp pour recevoir vos premières réservations.',
     statusPending: 'En attente',
     statusConfirmed: 'Confirmé',
     statusCheckedIn: 'En file',
@@ -83,8 +97,8 @@ const translations = {
     clientName: 'Nom du client',
     clientPhone: 'Téléphone WhatsApp',
     serviceLabel: 'Prestation',
-    staffLabel: 'Membre (optionnel)',
-    anyStaff: 'Tout le salon / Libre',
+    staffLabel: 'Équipe (optionnel)',
+    anyStaff: 'Toute l’équipe / Libre',
     dateLabel: 'Date',
     timeLabel: 'Heure de début',
     durationLabel: 'Durée (min)',
@@ -95,13 +109,16 @@ const translations = {
     manualSuccess: 'Rendez-vous ajouté !',
     min: 'min',
     shortDays: ['Dim', 'Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam'],
-    shortMonths: ['Jan', 'Fév', 'Mar', 'Avr', 'Mai', 'Juin', 'Juil', 'Août', 'Sep', 'Oct', 'Nov', 'Déc'],
     waConfirmMsg: (shop: string, name: string, date: string, time: string, code: string) =>
       `Bonjour ${name}, votre rendez-vous chez *${shop}* est confirmé pour le *${date}* à *${time}* (Code #${code}). À très bientôt !`,
     waShareLinkMsg: (shop: string, url: string) =>
       `Réservez votre créneau chez *${shop}* en 10 secondes ici : ${url}`,
   },
   en: {
+    setupTitle: 'Quick Setup (3 Steps)',
+    setupStep1: 'Add at least 1 service (price & duration)',
+    setupStep2: 'Set your Business WhatsApp Number',
+    setupStep3: 'Copy & share your live booking link',
     bookingLinkTitle: 'Public Booking Link',
     copyLink: 'Copy',
     copied: 'Copied!',
@@ -112,8 +129,10 @@ const translations = {
     slugLabel: 'Custom Link (slug)',
     ownerPhoneLabel: 'Business WhatsApp Number (receives bookings)',
     currencyLabel: 'Currency',
-    countryCodeLabel: 'WhatsApp Country Code',
-    intervalLabel: 'Slot Interval',
+    countryCodeLabel: 'Code',
+    intervalLabel: 'Slots',
+    queueToggleLabel: 'Walk-In Queue & TV Screen Mode (optional)',
+    queueToggleDesc: 'Enable live walk-in queue tab and waiting-room TV screen.',
     saveSettings: 'Save Settings',
     saving: 'Saving...',
     settingsSaved: 'Booking settings saved!',
@@ -123,11 +142,12 @@ const translations = {
     kpiPending: 'Pending',
     dayView: 'By Day',
     upcomingView: 'All Upcoming',
-    addBtn: '+ Block / Add',
+    addBtn: 'Block / Add',
     today: 'Today',
     noBookingsDay: 'No appointments scheduled for this date.',
     noBookingsUpcoming: 'No upcoming appointments yet.',
-    shareHint: 'Share your booking link on Instagram, Google Maps, or WhatsApp to start receiving bookings.',
+    shareHint:
+      'Share your booking link on Instagram, Google Maps, or WhatsApp to start receiving bookings.',
     statusPending: 'Pending',
     statusConfirmed: 'Confirmed',
     statusCheckedIn: 'Checked In',
@@ -149,8 +169,8 @@ const translations = {
     clientName: 'Client Name',
     clientPhone: 'WhatsApp Number',
     serviceLabel: 'Service',
-    staffLabel: 'Staff (optional)',
-    anyStaff: 'Shop-wide / Any',
+    staffLabel: 'Team Member (optional)',
+    anyStaff: 'Any / Business-wide',
     dateLabel: 'Date',
     timeLabel: 'Start Time',
     durationLabel: 'Duration (min)',
@@ -161,7 +181,6 @@ const translations = {
     manualSuccess: 'Appointment added!',
     min: 'min',
     shortDays: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'],
-    shortMonths: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
     waConfirmMsg: (shop: string, name: string, date: string, time: string, code: string) =>
       `Hi ${name}, your appointment at *${shop}* is confirmed for *${date}* at *${time}* (Code #${code}). See you soon!`,
     waShareLinkMsg: (shop: string, url: string) =>
@@ -191,6 +210,9 @@ export default function AppointmentsTab({
   lang,
   services,
   staff,
+  queueEnabled = false,
+  onQueueEnabledChange,
+  onOpenSettings,
   onCheckedInToQueue,
 }: AppointmentsTabProps) {
   const t = translations[lang];
@@ -200,20 +222,19 @@ export default function AppointmentsTab({
   const [viewMode, setViewMode] = useState<'day' | 'upcoming'>('day');
   const [selectedDate, setSelectedDate] = useState<string>(() => toLocalDateString(new Date()));
 
-  // Barber booking config
   const [slug, setSlug] = useState('');
   const [ownerPhone, setOwnerPhone] = useState('');
   const [currency, setCurrency] = useState('DH');
   const [countryCode, setCountryCode] = useState('212');
   const [slotInterval, setSlotInterval] = useState(30);
+  const [localQueueEnabled, setLocalQueueEnabled] = useState(queueEnabled);
   const [showSettings, setShowSettings] = useState(false);
   const [isSavingSettings, setIsSavingSettings] = useState(false);
   const [copiedLink, setCopiedLink] = useState(false);
+  const [hasSharedLink, setHasSharedLink] = useState(false);
 
-  // Action loading state
   const [busyId, setBusyId] = useState<string | null>(null);
 
-  // Manual Block / Add Modal
   const [showModal, setShowModal] = useState(false);
   const [modalMode, setModalMode] = useState<'block' | 'manual'>('block');
   const [mDate, setMDate] = useState<string>(() => toLocalDateString(new Date()));
@@ -227,10 +248,20 @@ export default function AppointmentsTab({
 
   const todayStr = useMemo(() => toLocalDateString(new Date()), []);
 
+  useEffect(() => {
+    setLocalQueueEnabled(queueEnabled);
+  }, [queueEnabled]);
+
+  useEffect(() => {
+    if (typeof window !== 'undefined' && barberId) {
+      setHasSharedLink(localStorage.getItem(`noubba_shared_${barberId}`) === '1');
+    }
+  }, [barberId]);
+
   const fetchBookingSettings = useCallback(async () => {
     const { data } = await supabase
       .from('barbers')
-      .select('slug, owner_phone, currency, country_code, slot_interval_minutes')
+      .select('slug, owner_phone, currency, country_code, slot_interval_minutes, queue_enabled')
       .eq('id', barberId)
       .maybeSingle();
 
@@ -240,8 +271,11 @@ export default function AppointmentsTab({
       setCurrency(data.currency || 'DH');
       setCountryCode(data.country_code || '212');
       setSlotInterval(data.slot_interval_minutes || 30);
+      const qVal = Boolean(data.queue_enabled);
+      setLocalQueueEnabled(qVal);
+      if (onQueueEnabledChange) onQueueEnabledChange(qVal);
     }
-  }, [barberId]);
+  }, [barberId, onQueueEnabledChange]);
 
   const fetchAppointments = useCallback(async () => {
     const { data, error } = await supabase
@@ -294,9 +328,17 @@ export default function AppointmentsTab({
 
   const bookingUrl = `${origin || 'https://noubba.com'}/book/${slug || barberId}`;
 
+  const markLinkShared = () => {
+    setHasSharedLink(true);
+    if (typeof window !== 'undefined' && barberId) {
+      localStorage.setItem(`noubba_shared_${barberId}`, '1');
+    }
+  };
+
   const handleCopyLink = () => {
     navigator.clipboard.writeText(bookingUrl);
     setCopiedLink(true);
+    markLinkShared();
     toast.success(t.copied);
     setTimeout(() => setCopiedLink(false), 2000);
   };
@@ -321,6 +363,7 @@ export default function AppointmentsTab({
         currency: currency.trim() || 'DH',
         country_code: countryCode.replace(/\D/g, '') || '212',
         slot_interval_minutes: Number(slotInterval) || 30,
+        queue_enabled: localQueueEnabled,
       })
       .eq('id', barberId);
 
@@ -330,6 +373,7 @@ export default function AppointmentsTab({
       return;
     }
     setSlug(cleanedSlug);
+    if (onQueueEnabledChange) onQueueEnabledChange(localQueueEnabled);
     setShowSettings(false);
     toast.success(t.settingsSaved);
   };
@@ -433,7 +477,6 @@ export default function AppointmentsTab({
     setSelectedDate(mDate);
     fetchAppointments();
   };
-  // 14-day horizontal strip with booking counts
   const upcomingDays = useMemo(() => {
     const countsByDate: Record<string, number> = {};
     appointments.forEach((a) => {
@@ -450,7 +493,6 @@ export default function AppointmentsTab({
         dateStr,
         dayOfWeek: d.getDay(),
         dayNum: d.getDate(),
-        monthIdx: d.getMonth(),
         isToday: i === 0,
         count: countsByDate[dateStr] || 0,
       });
@@ -469,6 +511,11 @@ export default function AppointmentsTab({
     const pending = active.filter((a) => a.status === 'pending').length;
     return { total: active.length, revenue, pending };
   }, [visibleAppointments]);
+
+  const step1Done = services.length > 0;
+  const step2Done = Boolean(ownerPhone.trim());
+  const step3Done = hasSharedLink;
+  const showQuickSetup = !(step1Done && step2Done && step3Done);
 
   const statusBadge = (status: string) => {
     switch (status) {
@@ -507,6 +554,89 @@ export default function AppointmentsTab({
 
   return (
     <div className="space-y-5 pb-24">
+      {/* 3-STEP QUICK SETUP CHECKLIST (AUTO-HIDES WHEN ALL 3 ARE COMPLETE) */}
+      {showQuickSetup && (
+        <div className="bg-amber-50/90 border border-amber-200 rounded-3xl p-4 shadow-xs">
+          <div className="flex items-center justify-between mb-3">
+            <span className="text-xs font-black uppercase tracking-wider text-amber-900 flex items-center gap-1.5">
+              <Sparkles className="w-3.5 h-3.5 text-amber-600" />
+              {t.setupTitle}
+            </span>
+            <span className="text-[11px] font-black text-amber-800 bg-amber-200/70 px-2 py-0.5 rounded-full">
+              {[step1Done, step2Done, step3Done].filter(Boolean).length}/3
+            </span>
+          </div>
+
+          <div className="space-y-2">
+            <button
+              type="button"
+              onClick={() => onOpenSettings && onOpenSettings()}
+              className="w-full flex items-center justify-between gap-2 bg-white/80 hover:bg-white px-3.5 py-2.5 rounded-2xl border border-amber-200/70 text-left transition-colors"
+            >
+              <div className="flex items-center gap-2.5">
+                {step1Done ? (
+                  <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+                ) : (
+                  <Circle className="w-4 h-4 text-amber-500 shrink-0" />
+                )}
+                <span
+                  className={`text-xs font-bold ${
+                    step1Done ? 'line-through text-slate-400' : 'text-slate-900'
+                  }`}
+                >
+                  {t.setupStep1}
+                </span>
+              </div>
+              {!step1Done && <ChevronRight className="w-4 h-4 text-slate-400 shrink-0" />}
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setShowSettings(true)}
+              className="w-full flex items-center justify-between gap-2 bg-white/80 hover:bg-white px-3.5 py-2.5 rounded-2xl border border-amber-200/70 text-left transition-colors"
+            >
+              <div className="flex items-center gap-2.5">
+                {step2Done ? (
+                  <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+                ) : (
+                  <Circle className="w-4 h-4 text-amber-500 shrink-0" />
+                )}
+                <span
+                  className={`text-xs font-bold ${
+                    step2Done ? 'line-through text-slate-400' : 'text-slate-900'
+                  }`}
+                >
+                  {t.setupStep2}
+                </span>
+              </div>
+              {!step2Done && <ChevronRight className="w-4 h-4 text-slate-400 shrink-0" />}
+            </button>
+
+            <button
+              type="button"
+              onClick={handleCopyLink}
+              className="w-full flex items-center justify-between gap-2 bg-white/80 hover:bg-white px-3.5 py-2.5 rounded-2xl border border-amber-200/70 text-left transition-colors"
+            >
+              <div className="flex items-center gap-2.5">
+                {step3Done ? (
+                  <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+                ) : (
+                  <Circle className="w-4 h-4 text-amber-500 shrink-0" />
+                )}
+                <span
+                  className={`text-xs font-bold ${
+                    step3Done ? 'line-through text-slate-400' : 'text-slate-900'
+                  }`}
+                >
+                  {t.setupStep3}
+                </span>
+              </div>
+              {!step3Done && <Copy className="w-3.5 h-3.5 text-slate-400 shrink-0" />}
+            </button>
+          </div>
+        </div>
+      )}
+
       {/* PREMIUM BOOKING LINK HERO CARD */}
       <div className="bg-slate-950 text-white rounded-3xl p-5 shadow-lg relative overflow-hidden">
         <div className="absolute -right-8 -top-8 w-36 h-36 bg-amber-400/15 rounded-full blur-2xl pointer-events-none" />
@@ -530,7 +660,8 @@ export default function AppointmentsTab({
         <div className="bg-slate-900/90 border border-slate-800 rounded-2xl px-3.5 py-2.5 text-xs font-mono text-amber-300 truncate mb-3.5">
           {bookingUrl}
         </div>
-            <div className="grid grid-cols-3 gap-2">
+
+        <div className="grid grid-cols-3 gap-2">
           <button
             onClick={handleCopyLink}
             className="py-2.5 px-3 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs flex items-center justify-center gap-1.5 transition-all active:scale-95"
@@ -551,6 +682,7 @@ export default function AppointmentsTab({
 
           <a
             href={`https://wa.me/?text=${encodeURIComponent(t.waShareLinkMsg(shopName, bookingUrl))}`}
+            onClick={markLinkShared}
             target="_blank"
             rel="noopener noreferrer"
             className="py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs flex items-center justify-center gap-1.5 transition-all"
@@ -569,6 +701,7 @@ export default function AppointmentsTab({
             <div className="text-xs font-black text-amber-400 uppercase tracking-wider">
               {t.settingsTitle}
             </div>
+
             <div>
               <label className="block text-[11px] text-slate-400 font-bold mb-1">
                 {t.slugLabel}
@@ -580,9 +713,10 @@ export default function AppointmentsTab({
                 className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white text-xs font-mono focus:border-amber-400 outline-none"
               />
             </div>
+
             <div>
               <label className="block text-[11px] text-slate-400 font-bold mb-1">
-                {lang === 'fr' ? 'WhatsApp Pro (réservations)' : 'Business WhatsApp Number'}
+                {t.ownerPhoneLabel}
               </label>
               <input
                 type="tel"
@@ -592,6 +726,7 @@ export default function AppointmentsTab({
                 className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white text-xs font-mono focus:border-amber-400 outline-none"
               />
             </div>
+
             <div className="grid grid-cols-3 gap-2">
               <div>
                 <label className="block text-[11px] text-slate-400 font-bold mb-1">
@@ -633,6 +768,24 @@ export default function AppointmentsTab({
                 </select>
               </div>
             </div>
+
+            {/* OPTIONAL WALK-IN QUEUE & TV SCREEN TOGGLE */}
+            <label className="flex items-start justify-between gap-3 p-3 rounded-2xl bg-slate-900 border border-slate-800 cursor-pointer">
+              <div className="flex items-start gap-2.5">
+                <Tv className="w-4 h-4 text-amber-400 mt-0.5 shrink-0" />
+                <div>
+                  <div className="text-xs font-bold text-white">{t.queueToggleLabel}</div>
+                  <div className="text-[11px] text-slate-400 mt-0.5">{t.queueToggleDesc}</div>
+                </div>
+              </div>
+              <input
+                type="checkbox"
+                checked={localQueueEnabled}
+                onChange={(e) => setLocalQueueEnabled(e.target.checked)}
+                className="w-4 h-4 accent-amber-400 mt-1 shrink-0"
+              />
+            </label>
+
             <button
               type="submit"
               disabled={isSavingSettings}
@@ -708,7 +861,7 @@ export default function AppointmentsTab({
             className="px-3.5 py-2 rounded-xl bg-slate-950 hover:bg-slate-800 text-white text-xs font-black flex items-center gap-1.5 shadow-sm active:scale-95 transition-all"
           >
             <Plus className="w-3.5 h-3.5 text-amber-400" />
-            {t.addBtn.replace('+ ', '')}
+            {t.addBtn}
           </button>
         </div>
 
@@ -784,19 +937,14 @@ export default function AppointmentsTab({
               <div
                 key={appt.id}
                 className={`rounded-3xl border p-4 shadow-xs transition-all ${
-                  isBlocked
-                    ? 'bg-slate-100/90 border-slate-200'
-                    : 'bg-white border-slate-200/80'
+                  isBlocked ? 'bg-slate-100/90 border-slate-200' : 'bg-white border-slate-200/80'
                 }`}
               >
                 <div className="flex items-start justify-between gap-3">
-                  {/* LEFT TIME PILL + INFO */}
                   <div className="flex items-start gap-3 min-w-0">
                     <div
                       className={`px-3 py-2 rounded-2xl text-center shrink-0 ${
-                        isBlocked
-                          ? 'bg-slate-200 text-slate-700'
-                          : 'bg-slate-950 text-white'
+                        isBlocked ? 'bg-slate-200 text-slate-700' : 'bg-slate-950 text-white'
                       }`}
                     >
                       <div className="text-sm font-black leading-none">{startHHMM}</div>
@@ -845,11 +993,9 @@ export default function AppointmentsTab({
                     </div>
                   </div>
 
-                  {/* STATUS BADGE */}
                   <div className="shrink-0">{statusBadge(appt.status)}</div>
                 </div>
 
-                {/* ACTION ROW */}
                 <div className="mt-3.5 pt-3 border-t border-slate-100 flex flex-wrap items-center gap-2">
                   {isBlocked ? (
                     <button
@@ -885,16 +1031,17 @@ export default function AppointmentsTab({
                         </a>
                       )}
 
-                      {(appt.status === 'pending' || appt.status === 'confirmed') && (
-                        <button
-                          disabled={busyId === appt.id}
-                          onClick={() => handleCheckInToQueue(appt)}
-                          className="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold flex items-center gap-1.5 transition-colors"
-                        >
-                          <UserCheck className="w-3.5 h-3.5 text-amber-400" />
-                          {t.btnCheckIn}
-                        </button>
-                      )}
+                      {localQueueEnabled &&
+                        (appt.status === 'pending' || appt.status === 'confirmed') && (
+                          <button
+                            disabled={busyId === appt.id}
+                            onClick={() => handleCheckInToQueue(appt)}
+                            className="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold flex items-center gap-1.5 transition-colors"
+                          >
+                            <UserCheck className="w-3.5 h-3.5 text-amber-400" />
+                            {t.btnCheckIn}
+                          </button>
+                        )}
 
                       <button
                         disabled={busyId === appt.id}
@@ -927,15 +1074,12 @@ export default function AppointmentsTab({
               </button>
             </div>
 
-            {/* Mode Switcher */}
             <div className="grid grid-cols-2 gap-2 p-1 bg-slate-100 rounded-2xl mb-4">
               <button
                 type="button"
                 onClick={() => setModalMode('block')}
                 className={`py-2 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition-all ${
-                  modalMode === 'block'
-                    ? 'bg-white text-slate-950 shadow-xs'
-                    : 'text-slate-500'
+                  modalMode === 'block' ? 'bg-white text-slate-950 shadow-xs' : 'text-slate-500'
                 }`}
               >
                 <Ban className="w-3.5 h-3.5" />
@@ -945,9 +1089,7 @@ export default function AppointmentsTab({
                 type="button"
                 onClick={() => setModalMode('manual')}
                 className={`py-2 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition-all ${
-                  modalMode === 'manual'
-                    ? 'bg-white text-slate-950 shadow-xs'
-                    : 'text-slate-500'
+                  modalMode === 'manual' ? 'bg-white text-slate-950 shadow-xs' : 'text-slate-500'
                 }`}
               >
                 <Calendar className="w-3.5 h-3.5" />
@@ -967,7 +1109,7 @@ export default function AppointmentsTab({
                     required={modalMode === 'manual'}
                     value={mName}
                     onChange={(e) => setMName(e.target.value)}
-                    placeholder={modalMode === 'block' ? 'Pause déjeuner / Break' : 'Ex: Karim'}
+                    placeholder={modalMode === 'block' ? 'Lunch break' : 'Ex: Karim'}
                     className="w-full pl-9 pr-3 py-2.5 rounded-xl border border-slate-200 text-sm font-medium outline-none focus:border-slate-900"
                   />
                 </div>
