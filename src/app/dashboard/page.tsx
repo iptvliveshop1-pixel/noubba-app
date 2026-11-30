@@ -4,7 +4,8 @@ import { supabase } from '@/lib/supabase';
 import { useRouter } from 'next/navigation';
 import { toast } from 'react-hot-toast';
 import Link from 'next/link';
-import { Globe, Bell, MessageCircle, Tv, Coffee, LogOut, Copy, Check, UserX, CheckCircle2, UserPlus, X, Download, Power, MapPin, UploadCloud, Settings, Save, Store, User, ArrowRight, Timer, Scissors, Snowflake, BarChart3, Plus, Trash2, ToggleLeft, ToggleRight, LayoutList, Image as ImageIcon, KeyRound, Circle, Loader2, Volume2, VolumeX, Clock, Users, Search, FileText } from 'lucide-react';
+import AppointmentsTab from '@/components/AppointmentsTab';
+import { Globe, Bell, MessageCircle, Tv, Coffee, LogOut, Copy, Check, UserX, CheckCircle2, UserPlus, X, Download, Power, MapPin, UploadCloud, Settings, Save, Store, User, ArrowRight, Timer, Scissors, Snowflake, BarChart3, Plus, Trash2, ToggleLeft, ToggleRight, LayoutList, Image as ImageIcon, KeyRound, Circle, Loader2, Volume2, VolumeX, Clock, Users, Search, FileText, Calendar } from 'lucide-react';
 
 type Customer = {
   id: string;
@@ -91,7 +92,7 @@ export default function Dashboard() {
   const [isLoading, setIsLoading] = useState(true);
   const [isApproved, setIsApproved] = useState(false);
   
-  const [activeTab, setActiveTab] = useState<'queue' | 'clients' | 'settings'>('queue');
+  const [activeTab, setActiveTab] = useState<'queue' | 'appointments' | 'clients' | 'settings'>('queue');
 
   const [needsOnboarding, setNeedsOnboarding] = useState(false);
   const [onboardShopName, setOnboardShopName] = useState('');
@@ -1397,6 +1398,40 @@ export default function Dashboard() {
           </div>
         )}
 
+        {activeTab === 'appointments' && barberId && (
+
+
+          <AppointmentsTab
+
+
+            barberId={barberId}
+
+
+            shopName={shopName}
+
+
+            origin={origin}
+
+
+            lang={lang}
+
+
+            services={services}
+
+
+            staff={staff}
+
+
+            onCheckedInToQueue={() => setActiveTab('queue')}
+
+
+          />
+
+
+        )}
+
+
+
         {activeTab === 'clients' && (
           <div className="animate-in fade-in duration-300">
             <div className="flex justify-between items-end mb-4 px-2">
@@ -1875,7 +1910,37 @@ export default function Dashboard() {
           <span className="text-[9px] font-black mt-1 uppercase tracking-wider">File</span>
         </button>
         
-        <button 
+        <button
+
+        
+          onClick={() => setActiveTab('appointments')}
+
+        
+          className={`flex flex-col items-center justify-center w-20 transition-colors ${activeTab === 'appointments' ? 'text-slate-900' : 'text-slate-400 hover:text-slate-600'}`}
+
+        
+        >
+
+        
+          <Calendar className="w-5 h-5" />
+
+        
+          <span className="text-[9px] font-black mt-1 uppercase tracking-wider">
+
+        
+            {lang === 'fr' ? 'Agenda' : 'Bookings'}
+
+        
+          </span>
+
+        
+        </button>
+
+
+        
+        <button
+
+        
           onClick={() => { setActiveTab('clients'); if (barberId) fetchSettingsData(barberId); }} 
           className={`flex flex-col items-center justify-center w-20 transition-colors ${activeTab === 'clients' ? 'text-slate-900' : 'text-slate-400 hover:text-slate-600'}`}
         >
