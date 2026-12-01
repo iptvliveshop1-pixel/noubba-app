@@ -1120,8 +1120,8 @@ export default function Dashboard() {
           <div className="animate-in fade-in duration-300">
             <div className="flex justify-between items-end mb-4 px-2">
               <div>
-                <h2 className="text-2xl font-black text-slate-900 tracking-tight">File d'attente</h2>
-                <p className="text-sm font-bold text-amber-600 mt-0.5">{queue.length} personne(s) au total</p>
+                <h2 className="text-2xl font-black text-slate-900 tracking-tight">{lang === 'fr' ? "File d'attente" : 'Live Queue'}</h2>
+                <p className="text-sm font-bold text-amber-600 mt-0.5">{queue.length} {lang === 'fr' ? 'personne(s) au total' : 'people waiting'}</p>
               </div>
             </div>
 
@@ -1150,7 +1150,7 @@ export default function Dashboard() {
               onClick={() => setShowWalkInModal(true)}
               className="w-full h-12 bg-slate-900 active:bg-slate-800 text-white font-bold rounded-xl flex items-center justify-center gap-2 mb-8 shadow-md transition-transform active:scale-[0.98]"
             >
-              <UserPlus className="w-4 h-4 text-amber-400" /> Ajouter Sur Place
+              <UserPlus className="w-4 h-4 text-amber-400" /> {lang === 'fr' ? 'Ajouter Sur Place' : 'Add Walk-In'}
             </button>
 
             {isLoading ? (
@@ -1190,7 +1190,7 @@ export default function Dashboard() {
                                 <User className="w-5 h-5" />
                               </div>
                               <div>
-                                <h3 className="text-lg font-black text-slate-900 leading-tight">Fauteuil: {member.name}</h3>
+                                <h3 className="text-lg font-black text-slate-900 leading-tight">{lang === 'fr' ? 'Poste : ' : 'Station: '}{member.name}</h3>
                                 <p className="text-xs font-bold text-slate-400">{memberQueue.length} en attente</p>
                               </div>
                             </div>
@@ -1448,7 +1448,7 @@ export default function Dashboard() {
             queueEnabled={queueEnabled}
             onQueueEnabledChange={setQueueEnabled}
             onOpenSettings={() => setActiveTab('settings')}
-            onCheckedInToQueue={() => setActiveTab('queue')}
+            onCheckedInToQueue={() => { setActiveTab('queue'); if (barberId) fetchQueueOnly(barberId); }}
 
 
           />
@@ -1935,7 +1935,7 @@ export default function Dashboard() {
           className={`flex flex-col items-center justify-center w-20 transition-colors ${activeTab === 'queue' ? 'text-slate-900' : 'text-slate-400 hover:text-slate-600'}`}
         >
           <LayoutList className="w-5 h-5" />
-          <span className="text-[9px] font-black mt-1 uppercase tracking-wider">File</span>
+          <span className="text-[9px] font-black mt-1 uppercase tracking-wider">{lang === 'fr' ? 'File' : 'Queue'}</span>
         </button>
 
         )}

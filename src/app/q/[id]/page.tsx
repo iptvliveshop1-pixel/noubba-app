@@ -42,10 +42,10 @@ const translations = {
     estimatedWait: "Estimation d'attente",
     noWait: "Aucune",
     salonFree: "Le salon est libre, prenez votre place !",
-    avgPerBarber: "en moyenne par coiffeur",
+    avgPerBarber: "en moyenne par poste",
     personSingular: "personne",
     personPlural: "personnes",
-    barbersAvailable: "coiffeurs disponibles",
+    barbersAvailable: "membres disponibles",
     takeMyPlace: "Prendre ma place",
     whatDoYouWant: "Que désirez-vous ?",
     customizeVisit: "Personnalisez votre visite",
@@ -94,14 +94,14 @@ const translations = {
     estimatedWait: "Estimated Wait",
     noWait: "None",
     salonFree: "No wait right now, take your spot!",
-    avgPerBarber: "on average per barber",
+    avgPerBarber: "on average per station",
     personSingular: "person",
     personPlural: "people",
-    barbersAvailable: "barbers available",
+    barbersAvailable: "staff available",
     takeMyPlace: "Join the Queue",
     whatDoYouWant: "Select Services",
     customizeVisit: "Customize your visit",
-    withWhom: "Choose Barber",
+    withWhom: "Choose Team Member",
     firstAvailable: "First Available",
     servicesTitle: "Services",
     confirmAndJoin: "Continue",
@@ -390,7 +390,7 @@ export default function SmartStorefront() {
       <div className="min-h-[100dvh] bg-zinc-50 flex items-center justify-center p-6 text-center">
         <div className="bg-white p-8 rounded-3xl shadow-sm border border-zinc-200 max-w-sm w-full">
           <div className="w-16 h-16 bg-red-50 rounded-2xl flex items-center justify-center mx-auto mb-4">
-            <Scissors className="w-8 h-8 text-red-400" />
+            <Users className="w-8 h-8 text-red-400" />
           </div>
           <h1 className="text-xl font-black text-zinc-900 mb-2">{t.qrInvalidTitle}</h1>
           <p className="text-zinc-500 font-medium text-sm">{t.qrInvalidDesc}</p>
@@ -444,7 +444,7 @@ export default function SmartStorefront() {
               <img src={barber.profile_image_url} alt={barber.shop_name} className="relative w-28 h-28 rounded-full object-cover border-4 border-zinc-900 shadow-2xl" />
             ) : (
               <div className="relative w-28 h-28 bg-gradient-to-br from-zinc-800 to-zinc-900 rounded-full flex items-center justify-center border-4 border-zinc-950 shadow-2xl">
-                <Scissors className="w-10 h-10 text-zinc-400" />
+                <Users className="w-10 h-10 text-zinc-400" />
               </div>
             )}
             <div className={`absolute bottom-1 right-1 w-6 h-6 rounded-full border-4 border-zinc-950 ${isEffectiveOpen ? 'bg-emerald-500' : 'bg-red-500'}`}></div>
@@ -526,7 +526,7 @@ export default function SmartStorefront() {
               
               {staffMembers.length > 1 && (
                 <div className="mt-4 bg-zinc-50 border border-zinc-100 px-4 py-2 rounded-xl flex items-center gap-2 text-xs font-bold text-zinc-500">
-                  <Scissors className="w-4 h-4" /> {staffMembers.length} {t.barbersAvailable}
+                  <Users className="w-4 h-4" /> {staffMembers.length} {t.barbersAvailable}
                 </div>
               )}
             </>
@@ -709,7 +709,7 @@ export default function SmartStorefront() {
               {services.length > 0 && (
                 <div>
                   <h4 className="text-xs font-black text-zinc-400 uppercase tracking-widest mb-3 flex items-center gap-2">
-                    <Scissors className="w-4 h-4" /> {t.servicesTitle}
+                    <Users className="w-4 h-4" /> {t.servicesTitle}
                   </h4>
                   <div className="space-y-3">
                     {services.map(service => {

@@ -22,8 +22,8 @@ const translations = {
     poweredBy: "Propulsé par Noubba"
   },
   en: {
-    inChair: "In Chair",
-    chairFree: "Chair Available",
+    inChair: "Now Serving",
+    chairFree: "Station Available",
     nextUp: "Next in Line",
     waitingList: "Waiting Queue",
     peopleWaiting: "waiting",
@@ -207,7 +207,7 @@ export default function SalonScreenView() {
     return (
       <div className="min-h-screen bg-slate-950 flex flex-col items-center justify-center text-white font-sans p-6 text-center">
         <div className="w-16 h-16 bg-red-500/20 text-red-400 rounded-2xl flex items-center justify-center mb-4">
-          <Scissors className="w-8 h-8" />
+          <Users className="w-8 h-8" />
         </div>
         <h2 className="text-2xl font-black mb-2">{t.notFound}</h2>
       </div>
@@ -242,7 +242,7 @@ export default function SalonScreenView() {
             <img src={barber.profile_image_url} alt="Logo" className="w-11 h-11 sm:w-14 sm:h-14 rounded-2xl object-cover border-2 border-amber-500/40 shadow-lg shrink-0" />
           ) : (
             <div className="w-11 h-11 sm:w-14 sm:h-14 bg-gradient-to-br from-amber-400 to-amber-600 rounded-2xl flex items-center justify-center text-slate-950 shadow-lg shadow-amber-500/20 shrink-0">
-              <Scissors className="w-5 h-5 sm:w-7 sm:h-7" />
+              <Users className="w-5 h-5 sm:w-7 sm:h-7" />
             </div>
           )}
           <div className="min-w-0">
@@ -325,7 +325,7 @@ export default function SalonScreenView() {
                   <div className="flex items-center justify-between border-b border-slate-800/80 pb-4">
                     <div className="flex items-center gap-3">
                       <div className="w-10 h-10 bg-amber-500/10 text-amber-400 border border-amber-500/20 rounded-xl flex items-center justify-center font-black">
-                        <Scissors className="w-5 h-5" />
+                        <Users className="w-5 h-5" />
                       </div>
                       <div>
                         <h3 className="text-base sm:text-lg font-black text-white leading-tight">{chairStaff.name}</h3>
@@ -337,7 +337,7 @@ export default function SalonScreenView() {
                     </span>
                   </div>
 
-                  {/* Current Client In Chair */}
+                  {/* Current Client Now Serving */}
                   <div className="my-5 sm:my-6">
                     <span className="text-[11px] font-black uppercase tracking-widest text-amber-400 block mb-2">
                       {t.inChair}
