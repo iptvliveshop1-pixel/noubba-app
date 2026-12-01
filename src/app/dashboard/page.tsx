@@ -109,6 +109,8 @@ export default function Dashboard() {
   
   const [isOpen, setIsOpen] = useState<boolean>(true);
   const [queueEnabled, setQueueEnabled] = useState<boolean>(false);
+  const [shopCurrency, setShopCurrency] = useState<string>('DH');
+  const [barberSlug, setBarberSlug] = useState<string>('');
   const [isToggling, setIsToggling] = useState(false);
   const [lang, setLang] = useState<'fr' | 'en'>('fr');
 
@@ -178,7 +180,7 @@ export default function Dashboard() {
         setSoundEnabled(true);
         soundEnabledRef.current = true;
         localStorage.setItem('noubba_sound_enabled', 'true');
-        toast.success("Son activé ! Test sonore 🔔", { style: { borderRadius: '12px' } });
+        toast.success(lang === 'fr' ? 'Son activ\u00e9 !' : 'Sound enabled!', { style: { borderRadius: '12px' } });
       }).catch(e => {
         console.log("Audio unlock failed:", e);
         toast.error("Autorisez le son dans votre navigateur");
@@ -195,7 +197,7 @@ export default function Dashboard() {
     e.stopPropagation();
     const audio = new Audio('/ding.mp3');
     audio.play().then(() => {
-      toast.success("Test sonore 🔔", { style: { borderRadius: '12px' } });
+      toast.success(lang === 'fr' ? 'Test sonore' : 'Sound test', { style: { borderRadius: '12px' } });
     }).catch(e => console.log("Audio test error", e));
   };
   
@@ -385,7 +387,21 @@ export default function Dashboard() {
       .eq('barber_id', bId)
       .order('joined_at', { ascending: false })
       .limit(500);
-    if (histData) setAllHistoryTickets(histData);
+    const { data: apptHistData } = await supabase
+      .from('appointments')
+      .select('id, customer_name, customer_phone, status, created_at')
+      .eq('barber_id', bId)
+      .neq('status', 'blocked')
+      .order('created_at', { ascending: false })
+      .limit(500);
+    const mappedAppts = (apptHistData || []).map((a: any) => ({
+      id: a.id,
+      customer_name: a.customer_name,
+      whatsapp_number: a.customer_phone,
+      status: a.status === 'confirmed' || a.status === 'completed' ? 'completed' : a.status,
+      joined_at: a.created_at,
+    }));
+    setAllHistoryTickets([...(histData || []), ...mappedAppts]);
   };
 
   useEffect(() => {
@@ -417,6 +433,8 @@ export default function Dashboard() {
       setOwnerName(barber.owner_name); 
       setBarberId(barber.id);
       setQueueEnabled(Boolean(barber.queue_enabled));
+      setShopCurrency(barber.currency || 'DH');
+      setBarberSlug(barber.slug || barber.id);
       setIsOpen(barber.is_open ?? true); 
       setLocation(barber.location || '');
       setProfileImage(barber.profile_image_url || '');
@@ -579,7 +597,7 @@ export default function Dashboard() {
       setStaff(prev => [...prev, data[0]]);
       staffRef.current = [...staffRef.current, data[0]];
       setSelectedStaffId(data[0].id);
-      toast.success(`Fauteuil activé pour ${data[0].name} ! PIN: 1234`, { id: toastId, icon: '✂️' });
+      toast.success(`Fauteuil activé pour ${data[0].name} ! PIN: 1234`, { id: toastId });
       fetchQueueOnly(barberId);
     } else {
       toast.error("Erreur de création du fauteuil.", { id: toastId });
@@ -700,7 +718,7 @@ export default function Dashboard() {
     const { error } = await supabase.from('barbers').update({ working_hours: workingHours }).eq('id', barberId);
     if (!error) {
       localStorage.setItem(`noubba_hours_${barberId}`, JSON.stringify(workingHours));
-      toast.success(lang === 'fr' ? 'Horaires enregistr?s !' : 'Hours saved!', { id: toastId, icon: '??' });
+      toast.success(lang === 'fr' ? 'Horaires enregistr?s !' : 'Hours saved!', { id: toastId });
     } else {
       toast.error(lang === 'fr' ? 'Erreur de connexion. R?essayez.' : 'Failed to save hours. Please retry.', { id: toastId });
     }
@@ -740,7 +758,7 @@ export default function Dashboard() {
 
     if (!error) {
       if (barberId) fetchQueueOnly(barberId);
-      toast.success("Client mis en pause.", { id: toastId, icon: '❄️' });
+      toast.success("Client mis en pause.", { id: toastId });
     }
   };
 
@@ -754,7 +772,7 @@ export default function Dashboard() {
 
     if (!error) {
       if (barberId) fetchQueueOnly(barberId);
-      toast.success("Client réactivé !", { id: toastId, icon: '🔥' });
+      toast.success("Client réactivé !", { id: toastId });
     }
   };
 
@@ -867,7 +885,7 @@ export default function Dashboard() {
   const shopSlug = shopName ? toSlug(shopName) : ownerName ? toSlug(ownerName) : barberId;
   const RESERVED_SLUGS = ['admin', 'login', 'signup', 'screen', 'analytics', 'client', 'dashboard', 'api', 'forgot-password', 'reset-password'];
   const isReserved = RESERVED_SLUGS.includes(shopSlug?.toLowerCase() || '');
-  const shareLink = origin && barberId ? `${origin}/book/${barberId}?lang=${lang}` : '';
+  const shareLink = origin && (barberSlug || barberId) ? `${origin}/book/${barberSlug || barberId}?lang=${lang}` : '';
   const qrCodeUrl = shareLink ? `https://api.qrserver.com/v1/create-qr-code/?size=500x500&data=${encodeURIComponent(shareLink)}&color=0f172a&bgcolor=ffffff` : '';
   const staffPortalLink = origin && barberId ? `${origin}/staff/${barberId}` : '';
 
@@ -1467,7 +1485,7 @@ export default function Dashboard() {
 
             {clientDirectory.length === 0 ? (
               <div className="bg-white p-10 rounded-3xl border border-slate-100 text-center text-slate-400 font-bold text-sm">
-                Aucun client trouvé.
+                {lang === 'fr' ? 'Aucun client trouv\u00e9.' : 'No clients found.'}
               </div>
             ) : (
               <div className="space-y-3">
@@ -1490,7 +1508,7 @@ export default function Dashboard() {
                               <span className="text-xs font-mono text-slate-500">{client.phone}</span>
                               <span className="text-slate-300">•</span>
                               <span className="text-[10px] font-black uppercase tracking-wider text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-md">
-                                {client.completed} visite(s)
+                                {client.completed} {lang === 'fr' ? 'visite(s)' : 'visit(s)'}
                               </span>
                               {client.noShows > 0 && (
                                 <span className="text-[10px] font-black uppercase tracking-wider text-red-600 bg-red-50 px-2 py-0.5 rounded-md">
@@ -1640,7 +1658,7 @@ export default function Dashboard() {
               </div>
 
               <div className="space-y-2 mb-4">
-                {WEEK_DAYS.map(({ key, label }) => {
+                {WEEK_DAYS.map(({ key, label, labelEn }) => {
                   const day = workingHours[key] || DEFAULT_WORKING_HOURS[key];
                   return (
                     <div key={key} className="bg-slate-50 border border-slate-100 p-2.5 rounded-2xl flex flex-wrap items-center justify-between gap-2">
@@ -1652,7 +1670,7 @@ export default function Dashboard() {
                         >
                           {!day.closed ? <Check className="w-3.5 h-3.5" /> : <X className="w-3.5 h-3.5" />}
                         </button>
-                        <span className={`text-xs font-bold ${day.closed ? 'text-slate-400 line-through' : 'text-slate-900'}`}>{label}</span>
+                        <span className={`text-xs font-bold ${day.closed ? 'text-slate-400 line-through' : 'text-slate-900'}`}>{lang === 'fr' ? label : labelEn}</span>
                       </div>
 
                       {day.closed ? (
@@ -1738,7 +1756,7 @@ export default function Dashboard() {
                       )}
                       <div>
                         <p className="font-bold text-slate-900 text-sm leading-tight">{service.service_name}</p>
-                        <p className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">{service.duration_minutes} min • {service.price_dh} DH</p>
+                        <p className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">{service.duration_minutes} min • {service.price_dh} {shopCurrency}</p>
                       </div>
                     </div>
                     <button onClick={() => handleDeleteService(service.id)} className="w-8 h-8 bg-red-50 text-red-500 hover:bg-red-100 rounded-lg flex items-center justify-center transition-colors">
@@ -1774,7 +1792,7 @@ export default function Dashboard() {
                       <p className="font-bold text-slate-900 text-sm">{member.name}</p>
                       <div className="flex items-center gap-2 mt-0.5">
                         <p className={`text-[10px] font-black uppercase tracking-wider ${member.is_available ? 'text-emerald-500' : 'text-slate-400'}`}>
-                          {member.is_available ? 'Disponible' : 'Désactivé'}
+                          {member.is_available ? (lang === 'fr' ? 'Disponible' : 'Available') : (lang === 'fr' ? 'D\u00e9sactiv\u00e9' : 'Inactive')}
                         </p>
                         <span className="text-slate-300">•</span>
                         <p className="text-[10px] font-bold text-slate-500 uppercase tracking-wider flex items-center gap-1">

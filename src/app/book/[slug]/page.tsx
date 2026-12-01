@@ -156,7 +156,7 @@ const translations = {
     errPhone: 'Please enter a valid phone number.',
     errSlotTaken: 'That slot was just taken. Please pick another time.',
     errGeneric: 'Something went wrong. Please try again.',
-    confirmedTitle: 'Appointment Locked!',
+    confirmedTitle: 'Appointment Booked!',
     confirmedSubtitle:
       'Your time slot is reserved. Tap below to send your confirmation on WhatsApp.',
     bookingCodeLabel: 'Booking Code',

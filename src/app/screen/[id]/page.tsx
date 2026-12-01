@@ -303,9 +303,9 @@ export default function SalonScreenView() {
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2.5 sm:gap-3">
               <Sparkles className="w-5 h-5 sm:w-6 sm:h-6 text-amber-400" />
-              <h2 className="text-base sm:text-xl font-black uppercase tracking-wider text-slate-300">Fauteuils en direct</h2>
+              <h2 className="text-base sm:text-xl font-black uppercase tracking-wider text-slate-300">{lang === 'fr' ? 'Postes en direct' : 'Live Stations'}</h2>
             </div>
-            <span className="text-[11px] sm:text-xs font-bold text-slate-500 uppercase tracking-widest">{staffList.length} poste{staffList.length > 1 ? 's' : ''} actif{staffList.length > 1 ? 's' : ''}</span>
+            <span className="text-[11px] sm:text-xs font-bold text-slate-500 uppercase tracking-widest">{staffList.length} {lang === 'fr' ? (staffList.length > 1 ? 'postes actifs' : 'poste actif') : (staffList.length > 1 ? 'active stations' : 'active station')}</span>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6 overflow-y-auto pr-1">
@@ -329,7 +329,7 @@ export default function SalonScreenView() {
                       </div>
                       <div>
                         <h3 className="text-base sm:text-lg font-black text-white leading-tight">{chairStaff.name}</h3>
-                        <p className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Fauteuil de coiffure</p>
+                        <p className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">{lang === 'fr' ? 'Poste de service' : 'Service Station'}</p>
                       </div>
                     </div>
                     <span className="px-3 py-1 bg-slate-800 border border-slate-700 rounded-full text-xs font-bold text-slate-300">
@@ -405,13 +405,13 @@ export default function SalonScreenView() {
           {/* UPCOMING TICKETS LIST */}
           <div className="flex-1 bg-slate-900/90 border border-slate-800 rounded-3xl lg:rounded-[2.5rem] p-5 sm:p-6 shadow-xl flex flex-col">
             <h3 className="text-sm font-black uppercase tracking-widest text-slate-400 mb-4 flex items-center gap-2">
-              <Users className="w-4 h-4 text-amber-400" /> Ordre de passage
+              <Users className="w-4 h-4 text-amber-400" /> {lang === 'fr' ? 'Ordre de passage' : 'Up Next'}
             </h3>
 
             <div className="space-y-2.5 max-h-72 overflow-y-auto pr-1">
               {waitingQueue.length === 0 ? (
                 <div className="py-8 text-center text-slate-500 text-sm font-bold">
-                  Aucun client en attente.
+                  {lang === 'fr' ? 'Aucun client en attente.' : 'No clients waiting.'}
                 </div>
               ) : (
                 waitingQueue.slice(0, 8).map((client, index) => (
@@ -454,7 +454,7 @@ export default function SalonScreenView() {
                 <QrCode className="w-3 h-3" /> Scan & Go
               </div>
               <h4 className="text-base sm:text-lg font-black leading-tight tracking-tight">{t.scanToJoin}</h4>
-              <p className="text-slate-950/70 text-xs font-bold mt-1">Prenez votre ticket sur votre smartphone</p>
+              <p className="text-slate-950/70 text-xs font-bold mt-1">{lang === 'fr' ? 'Prenez votre ticket sur votre smartphone' : 'Scan with your phone to join'}</p>
             </div>
           </div>
 
@@ -466,7 +466,7 @@ export default function SalonScreenView() {
       <footer className="h-10 bg-slate-950 border-t border-slate-800/60 px-4 sm:px-8 flex items-center justify-between text-[11px] text-slate-500 font-bold shrink-0">
         <span>{t.poweredBy}</span>
         <div className="flex items-center gap-3">
-          <span className="flex items-center gap-1.5"><CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" /> Synchronisation en direct</span>
+          <span className="flex items-center gap-1.5"><CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" /> {lang === 'fr' ? 'Synchronisation en direct' : 'Live Sync'}</span>
         </div>
       </footer>
 

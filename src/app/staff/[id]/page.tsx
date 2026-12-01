@@ -7,7 +7,7 @@ import StaffAppointmentsPanel from '@/components/StaffAppointmentsPanel';
 import { 
   User, MessageCircle, Scissors, Check, UserX, Snowflake, 
   Timer, Bell, CheckCircle2, ChevronLeft, LogOut, Loader2, UserPlus, X, Circle, Volume2, VolumeX
-} from 'lucide-react';
+, Globe } from 'lucide-react';
 
 type Customer = {
   id: string;
@@ -39,6 +39,20 @@ export default function StaffPortal() {
   const router = useRouter();
 
   const [shopName, setShopName] = useState('');
+  const [shopCurrency, setShopCurrency] = useState('DH');
+  const [lang, setLang] = useState<'fr' | 'en'>('fr');
+
+  useEffect(() => {
+    const saved = localStorage.getItem('noubba_lang');
+    if (saved === 'en' || saved === 'fr') setLang(saved);
+    else if (navigator.language?.toLowerCase().startsWith('en')) setLang('en');
+  }, []);
+
+  const toggleLanguage = () => {
+    const next = lang === 'fr' ? 'en' : 'fr';
+    setLang(next);
+    localStorage.setItem('noubba_lang', next);
+  };
   const [staffList, setStaffList] = useState<StaffMember[]>([]);
   const [services, setServices] = useState<any[]>([]); 
   const [selectedStaff, setSelectedStaff] = useState<StaffMember | null>(null);
@@ -122,8 +136,8 @@ export default function StaffPortal() {
   useEffect(() => {
     if (!shopId) return;
     const fetchShopData = async () => {
-      const { data: shop } = await supabase.from('barbers').select('shop_name').eq('id', shopId).single();
-      if (shop) setShopName(shop.shop_name);
+      const { data: shop } = await supabase.from('barbers').select('shop_name, currency').eq('id', shopId).single();
+      if (shop) { setShopName(shop.shop_name); if (shop.currency) setShopCurrency(shop.currency); }
 
       const { data: staffData } = await supabase.from('staff').select('id, name, is_available').eq('barber_id', shopId).order('name', { ascending: true });
       if (staffData) setStaffList(staffData);
@@ -533,7 +547,7 @@ export default function StaffPortal() {
                 title="Cliquer pour activer le son"
               >
                 <VolumeX className="w-3.5 h-3.5 text-slate-400" />
-                <span className="hidden sm:inline">Activer Son</span>
+                <span className="hidden sm:inline">{lang === 'fr' ? 'Activer Son' : 'Enable Sound'}</span>
               </button>
             ) : (
               <div className="flex items-center gap-1 bg-emerald-500/20 border border-emerald-500/30 rounded-full px-2.5 py-1 backdrop-blur-md shadow-sm">
@@ -543,7 +557,7 @@ export default function StaffPortal() {
                   title="Tester le son"
                 >
                   <Volume2 className="w-3.5 h-3.5 text-emerald-400" />
-                  <span className="hidden sm:inline">Son Activé</span>
+                  <span className="hidden sm:inline">{lang === 'fr' ? 'Son Activ\u00e9' : 'Sound On'}</span>
                 </button>
                 <button
                   onClick={toggleSound}
@@ -554,15 +568,22 @@ export default function StaffPortal() {
                 </button>
               </div>
             )}
+            <button
+              onClick={toggleLanguage}
+              className="px-2.5 py-1.5 rounded-full bg-white/10 hover:bg-white/20 border border-white/20 text-white text-xs font-bold flex items-center gap-1.5 backdrop-blur-md"
+            >
+              <Globe className="w-3.5 h-3.5 text-amber-400" />
+              <span className="font-mono uppercase">{lang === 'fr' ? 'EN' : 'FR'}</span>
+            </button>
             <button onClick={() => { setAuthenticatedStaff(null); setSelectedStaff(null); setPin(''); setSavedPin(''); try { localStorage.removeItem(`noubba_staff_session_${shopId}`); } catch {} }} className="w-10 h-10 bg-white/10 border border-white/20 rounded-full flex items-center justify-center text-slate-300 active:scale-95 transition-all backdrop-blur-md" title="Changer de profil"><LogOut className="w-4 h-4" /></button>
           </div>
         </div>
         <div className="relative z-10 mt-4 flex justify-between items-end">
           <div>
-            <h1 className="text-2xl font-black text-white tracking-tight leading-none mb-1">Staff Workspace</h1>
+            <h1 className="text-2xl font-black text-white tracking-tight leading-none mb-1">{lang === 'fr' ? 'Espace \u00c9quipe' : 'Staff Workspace'}</h1>
             <p className="text-slate-400 font-medium text-xs">{shopName}</p>
           </div>
-          <button onClick={() => setShowWalkInModal(true)} className="h-10 px-4 bg-amber-500 hover:bg-amber-400 text-slate-900 font-black rounded-xl text-sm flex items-center gap-2 active:scale-95 transition-transform"><UserPlus className="w-4 h-4" /> Ajouter</button>
+          <button onClick={() => setShowWalkInModal(true)} className="h-10 px-4 bg-amber-500 hover:bg-amber-400 text-slate-900 font-black rounded-xl text-sm flex items-center gap-2 active:scale-95 transition-transform"><UserPlus className="w-4 h-4" /> {lang === 'fr' ? 'Ajouter' : 'Add Walk-In'}</button>
         </div>
       </div>
 
@@ -594,7 +615,7 @@ export default function StaffPortal() {
         {queue.length === 0 ? (
           <div className="py-16 text-center text-slate-400 font-medium text-sm space-y-3">
             <div className="w-12 h-12 bg-slate-200 text-slate-400 rounded-2xl flex items-center justify-center mx-auto shadow-inner"><Scissors className="w-5 h-5" /></div>
-            <p>Aucun client dans votre file d'attente.</p>
+            <p>{lang === 'fr' ? "Aucun client dans votre file d'attente." : 'No walk-in clients in your queue.'}</p>
           </div>
         ) : (
           <div className="space-y-4">
@@ -705,8 +726,8 @@ export default function StaffPortal() {
           <div className="bg-white rounded-[2rem] w-full max-w-sm p-6 sm:p-8 shadow-2xl relative animate-in zoom-in-95 duration-300 max-h-[90vh] overflow-y-auto">
             <button onClick={() => setShowWalkInModal(false)} className="absolute top-6 right-6 text-slate-400 hover:text-slate-700 bg-slate-100 p-2 rounded-full transition-colors"><X className="w-5 h-5" /></button>
             <div className="w-14 h-14 bg-slate-900 text-amber-400 flex items-center justify-center rounded-2xl mb-4 shadow-sm"><UserPlus className="w-7 h-7" /></div>
-            <h3 className="text-2xl font-black text-slate-900 mb-1 tracking-tight">Client sur place</h3>
-            <p className="text-slate-500 font-medium text-sm mb-6">Ajoutez un client directement sur votre fauteuil.</p>
+            <h3 className="text-2xl font-black text-slate-900 mb-1 tracking-tight">{lang === 'fr' ? 'Client sur place' : 'Add Walk-In Client'}</h3>
+            <p className="text-slate-500 font-medium text-sm mb-6">{lang === 'fr' ? 'Ajoutez un client directement dans votre file.' : 'Add a walk-in client directly to your queue.'}</p>
             
             <form onSubmit={handleAddWalkIn}>
               <div className="bg-slate-50 border border-slate-200 rounded-2xl p-3 focus-within:border-slate-900 focus-within:ring-1 transition-all mb-5">
@@ -724,7 +745,7 @@ export default function StaffPortal() {
                         <button type="button" key={service.id} onClick={() => toggleService(service.id)} className={`w-full flex items-center justify-between p-3 rounded-xl border transition-all text-left ${isSelected ? 'border-slate-900 bg-slate-50' : 'border-slate-100 hover:border-slate-200 bg-white'}`}>
                           <div>
                             <h4 className={`font-bold text-sm ${isSelected ? 'text-slate-900' : 'text-slate-700'}`}>{service.service_name}</h4>
-                            <p className="text-slate-400 text-xs">{service.duration_minutes} min • {service.price_dh} DH</p>
+                            <p className="text-slate-400 text-xs">{service.duration_minutes} min • {service.price_dh} {shopCurrency}</p>
                           </div>
                           {isSelected ? <CheckCircle2 className="w-5 h-5 text-slate-900" /> : <Circle className="w-5 h-5 text-slate-300" />}
                         </button>
@@ -735,7 +756,7 @@ export default function StaffPortal() {
               )}
 
               <button type="submit" disabled={isAddingWalkIn || !walkInName.trim()} className="w-full h-14 bg-amber-500 active:bg-amber-400 text-slate-900 font-black rounded-2xl transition-all disabled:opacity-50 text-lg flex items-center justify-center gap-2">
-                {isAddingWalkIn ? <Loader2 className="w-5 h-5 animate-spin" /> : 'Ajouter à mon fauteuil'}
+                {isAddingWalkIn ? <Loader2 className="w-5 h-5 animate-spin" /> : (lang === 'fr' ? 'Ajouter \u00e0 ma file' : 'Add to Queue')}
               </button>
             </form>
           </div>
