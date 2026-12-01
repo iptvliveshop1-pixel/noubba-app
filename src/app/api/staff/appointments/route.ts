@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { createClient } from '@supabase/supabase-js';
+import { checkPinLockout, recordPinFailure, clearPinFailures } from '@/lib/rateLimit';
 
 const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -14,7 +15,13 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: 'Missing credentials' }, { status: 400 });
     }
 
-    // Verify staff PIN
+    const ip = req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || 'unknown';
+    const lockKey = `appt:${staffId}:${ip}`;
+    const lock = checkPinLockout(lockKey);
+    if (lock.locked) {
+      return NextResponse.json({ error: 'Too many attempts. Try again later.' }, { status: 429 });
+    }
+
     const { data: staff, error: staffErr } = await supabase
       .from('staff')
       .select('id, barber_id, name, access_pin')
@@ -22,8 +29,11 @@ export async function POST(req: Request) {
       .single();
 
     if (staffErr || !staff || staff.access_pin !== String(pin)) {
+      recordPinFailure(lockKey);
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
+
+    clearPinFailures(lockKey);
 
     if (action === 'update') {
       const allowed = ['confirmed', 'completed', 'cancelled'];
@@ -43,7 +53,6 @@ export async function POST(req: Request) {
       return NextResponse.json({ success: true });
     }
 
-    // Default action: list upcoming bookings assigned to this staff OR "First Available" (staff_id IS NULL)
     const today = new Date().toISOString().slice(0, 10);
 
     const [{ data: barber }, { data: appointments, error: apptErr }] = await Promise.all([

@@ -191,8 +191,9 @@ function timeToMinutes(hhmm: string): number {
 }
 
 function minutesToHHMM(totalMinutes: number): string {
-  const h = Math.floor(totalMinutes / 60);
-  const m = totalMinutes % 60;
+  const wrapped = ((totalMinutes % 1440) + 1440) % 1440;
+  const h = Math.floor(wrapped / 60);
+  const m = wrapped % 60;
   return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
 }
 
@@ -206,7 +207,12 @@ function formatWhatsAppPhone(raw: string, countryCode = '212'): string {
 
 export default function PublicBookingPage() {
   const params = useParams();
-  const rawSlug = decodeURIComponent((params.slug as string) || '');
+  let rawSlug = '';
+  try {
+    rawSlug = decodeURIComponent((params.slug as string) || '');
+  } catch {
+    rawSlug = (params.slug as string) || '';
+  }
 
   const [lang, setLang] = useState<'fr' | 'en'>('fr');
   const t = translations[lang];
@@ -389,7 +395,8 @@ export default function PublicBookingPage() {
     }
 
     const openMin = timeToMinutes(schedule.open);
-    const closeMin = timeToMinutes(schedule.close);
+    let closeMin = timeToMinutes(schedule.close);
+    if (closeMin <= openMin) closeMin += 1440;
     const duration = Math.max(5, Number(selectedService?.duration_minutes || 30));
     const stepMin = Math.max(10, Number(barber.slot_interval_minutes || 30));
 

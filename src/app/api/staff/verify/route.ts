@@ -1,8 +1,10 @@
 import { NextResponse } from 'next/server';
 import { createClient } from '@supabase/supabase-js';
+import { checkPinLockout, recordPinFailure, clearPinFailures } from '@/lib/rateLimit';
 
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!;
-const supabaseKey = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!;
+const supabaseKey =
+  process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!;
 const supabase = createClient(supabaseUrl, supabaseKey);
 
 export async function POST(req: Request) {
@@ -23,6 +25,16 @@ export async function POST(req: Request) {
       );
     }
 
+    const ip = req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || 'unknown';
+    const lockKey = `${staffId}:${ip}`;
+    const lock = checkPinLockout(lockKey);
+    if (lock.locked) {
+      return NextResponse.json(
+        { success: false, error: `Trop de tentatives. Réessayez dans ${Math.ceil(lock.retryAfterSec / 60)} min.` },
+        { status: 429 }
+      );
+    }
+
     const { data: staff, error } = await supabase
       .from('staff')
       .select('id, name, is_available, access_pin')
@@ -31,17 +43,20 @@ export async function POST(req: Request) {
 
     if (error || !staff) {
       return NextResponse.json(
-        { success: false, error: 'Coiffeur introuvable.' },
+        { success: false, error: 'Membre introuvable.' },
         { status: 404 }
       );
     }
 
     if (staff.access_pin !== pin) {
+      recordPinFailure(lockKey);
       return NextResponse.json(
         { success: false, error: 'PIN incorrect.' },
         { status: 401 }
       );
     }
+
+    clearPinFailures(lockKey);
 
     return NextResponse.json({
       success: true,

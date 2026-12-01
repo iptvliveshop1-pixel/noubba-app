@@ -127,7 +127,7 @@ export default function SalonScreenView() {
     // 2. Fetch Active Staff Chairs
     const { data: staffData } = await supabase
       .from('staff')
-      .select('*')
+      .select('id, name, is_available')
       .eq('barber_id', resolvedBarberId)
       .eq('is_available', true)
       .order('name', { ascending: true });

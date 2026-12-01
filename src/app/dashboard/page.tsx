@@ -695,14 +695,14 @@ export default function Dashboard() {
   const handleSaveWorkingHours = async () => {
     if (!barberId) return;
     setIsSavingHours(true);
-    const toastId = toast.loading("Enregistrement des horaires...", { style: { borderRadius: '12px' } });
-    localStorage.setItem(`noubba_hours_${barberId}`, JSON.stringify(workingHours));
+    const toastId = toast.loading(lang === 'fr' ? 'Enregistrement des horaires...' : 'Saving hours...', { style: { borderRadius: '12px' } });
 
     const { error } = await supabase.from('barbers').update({ working_hours: workingHours }).eq('id', barberId);
     if (!error) {
-      toast.success("Horaires enregistrés !", { id: toastId, icon: '🕒' });
+      localStorage.setItem(`noubba_hours_${barberId}`, JSON.stringify(workingHours));
+      toast.success(lang === 'fr' ? 'Horaires enregistr?s !' : 'Hours saved!', { id: toastId, icon: '??' });
     } else {
-      toast.success("Horaires sauvegardés !", { id: toastId, icon: '🕒' });
+      toast.error(lang === 'fr' ? 'Erreur de connexion. R?essayez.' : 'Failed to save hours. Please retry.', { id: toastId });
     }
     setIsSavingHours(false);
   };
