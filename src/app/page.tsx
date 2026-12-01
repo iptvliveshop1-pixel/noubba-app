@@ -11,7 +11,6 @@ import {
   Timer,
   CheckCircle2,
   Smartphone,
-  User,
   Store,
   MessageCircle,
   LayoutDashboard,
@@ -27,7 +26,6 @@ const WHATSAPP_NUMBER = '212708794005';
 
 const translations = {
   fr: {
-    clientSpace: 'Suivre ma place',
     businessSpace: 'Espace Pro',
     login: 'Connexion',
     heroBadge: 'Réservation WhatsApp + File d’attente en direct',
@@ -77,7 +75,7 @@ const translations = {
     ctaDfyBtn: 'Demander une installation 24h',
     footerText: 'Réservations en ligne & file d’attente pour entreprises modernes.',
     pwaWelcome: 'Bienvenue sur Noubba',
-    pwaSub: 'Choisissez votre espace pour continuer.',
+    pwaSub: 'Connectez-vous à votre espace professionnel.',
     installStarted: 'Installation en cours !',
     installIosHint:
       'Pour installer sur iPhone : appuyez sur "Partager" en bas de Safari, puis "Sur l’écran d’accueil".',
@@ -86,7 +84,6 @@ const translations = {
       "Bonjour, je souhaite la configuration clé en main en 24h d'un système de réservation Noubba pour mon entreprise.",
   },
   en: {
-    clientSpace: 'Track Turn',
     businessSpace: 'Business Portal',
     login: 'Log in',
     heroBadge: 'WhatsApp-First Booking + Live Walk-In Queue',
@@ -136,7 +133,7 @@ const translations = {
     ctaDfyBtn: 'Book a 24h Done-For-You Setup',
     footerText: 'Online booking & live queue management for modern local businesses.',
     pwaWelcome: 'Welcome to Noubba',
-    pwaSub: 'Choose your portal to continue.',
+    pwaSub: 'Sign in to your business workspace.',
     installStarted: 'Installing app!',
     installIosHint:
       'To install on iPhone: tap the Share button at the bottom of Safari, then "Add to Home Screen".',
@@ -156,7 +153,6 @@ export default function Home() {
   const router = useRouter();
 
   useEffect(() => {
-    // 1. URL ?lang=en|fr takes priority (great for YouTube Shorts links), then localStorage, then browser language
     const urlLang = new URLSearchParams(window.location.search).get('lang');
     const saved = localStorage.getItem('noubba_lang');
     if (urlLang === 'en' || urlLang === 'fr') {
@@ -179,17 +175,7 @@ export default function Home() {
         } = await supabase.auth.getSession();
 
         if (session) {
-          const { data: barber } = await supabase
-            .from('barbers')
-            .select('id')
-            .eq('user_id', session.user.id)
-            .single();
-
-          if (barber) {
-            router.push('/dashboard');
-          } else {
-            router.push('/client/dashboard');
-          }
+          router.push('/dashboard');
         } else {
           setIsStandaloneUnauth(true);
           setIsCheckingAuth(false);
@@ -244,20 +230,16 @@ export default function Home() {
     );
   }
 
-  // Standalone PWA Screen
   if (isStandaloneUnauth) {
     return (
       <div className="fixed inset-0 bg-slate-950 flex flex-col justify-between p-6 overflow-y-auto font-sans text-white">
-        <div className="absolute top-0 right-0 w-[30rem] h-[30rem] bg-amber-500/10 rounded-full blur-[100px] pointer-events-none" />
-        <div className="absolute bottom-0 left-0 w-[30rem] h-[30rem] bg-blue-500/10 rounded-full blur-[100px] pointer-events-none" />
-
         <div className="flex justify-end pt-2 relative z-10">
           <button
             onClick={toggleLanguage}
             className="px-3 py-1.5 rounded-full bg-white/10 hover:bg-white/20 border border-white/20 text-white text-xs font-bold backdrop-blur-md transition-all flex items-center gap-1.5"
           >
             <Globe className="w-3.5 h-3.5 text-amber-400" />
-            <span className="font-mono uppercase">{lang === 'fr' ? 'EN 🇬🇧' : 'FR 🇫🇷'}</span>
+            <span className="font-mono uppercase">{lang === 'fr' ? 'EN' : 'FR'}</span>
           </button>
         </div>
 
@@ -268,7 +250,53 @@ export default function Home() {
           <h1 className="text-3xl font-black text-white tracking-tight mb-2">{t.pwaWelcome}</h1>
           <p className="text-slate-400 font-medium text-sm mb-8">{t.pwaSub}</p>
 
-          <div className="flex flex-col gap-4">
+          <Link
+            href="/login"
+            className="w-full h-16 bg-amber-500 hover:bg-amber-400 active:scale-[0.98] text-slate-950 font-black rounded-2xl transition-all flex items-center justify-center gap-3 text-base"
+          >
+            <Store className="w-5 h-5" /> {t.businessSpace}
+          </Link>
+        </div>
+
+        <div className="relative z-10 text-center pb-4 text-xs text-slate-500">
+          © {new Date().getFullYear()} Noubba • {t.footerText}
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-[100dvh] bg-slate-50 font-sans selection:bg-amber-200 relative">
+      {/* FLOATING WHATSAPP SUPPORT BUTTON */}
+      <a
+        href={supportWhatsAppUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="fixed bottom-6 right-6 w-14 h-14 bg-[#25D366] text-white rounded-full flex items-center justify-center shadow-lg shadow-[#25D366]/40 hover:scale-110 transition-transform z-50"
+        title="WhatsApp"
+      >
+        <MessageCircle className="w-7 h-7" />
+      </a>
+
+      {/* NAVBAR */}
+      <nav className="absolute top-0 w-full px-4 sm:px-6 py-5 sm:py-6 flex justify-between items-center z-50 max-w-7xl mx-auto left-0 right-0 gap-2">
+        <div className="flex items-center gap-2 shrink-0">
+          <div className="w-8 h-8 sm:w-10 sm:h-10 bg-gradient-to-br from-amber-400 to-amber-600 rounded-xl flex items-center justify-center shadow-lg shadow-amber-500/20 shrink-0">
+            <Calendar className="w-4 h-4 sm:w-5 sm:h-5 text-slate-900" />
+          </div>
+          <span className="font-black text-xl sm:text-2xl text-white tracking-tight">Noubba</span>
+        </div>
+
+        <div className="flex items-center gap-2 sm:gap-4 shrink-0">
+          <button
+            onClick={toggleLanguage}
+            className="px-3 py-1.5 rounded-full bg-white/10 hover:bg-white/20 border border-white/20 text-white text-xs font-bold backdrop-blur-md transition-all flex items-center gap-1.5"
+            title="Switch language"
+          >
+            <Globe className="w-3.5 h-3.5 text-amber-400" />
+            <span className="font-mono uppercase">{lang === 'fr' ? 'EN' : 'FR'}</span>
+          </button>
+
           <Link
             href="/login"
             className="px-4 py-2 sm:px-6 sm:py-2.5 text-xs sm:text-sm font-bold text-slate-900 bg-white hover:bg-slate-100 rounded-full transition-all shadow-lg active:scale-95 shrink-0"
@@ -452,7 +480,6 @@ export default function Home() {
             </ul>
           </div>
 
-          {/* BILINGUAL TABLET MOCKUP */}
           <div className="bg-slate-800 p-4 sm:p-6 rounded-3xl border border-slate-700 shadow-2xl transform rotate-1 hover:rotate-0 transition-transform duration-500">
             <div className="flex justify-between items-center mb-6 border-b border-slate-700 pb-4">
               <div className="font-black text-lg">{t.mockupTitle}</div>

@@ -45,7 +45,9 @@ export async function POST(req: Request) {
         .from('appointments')
         .update({ status })
         .eq('id', appointmentId)
-        .eq('barber_id', staff.barber_id);
+        .eq('barber_id', staff.barber_id)
+        .or(`staff_id.eq.${staff.id},staff_id.is.null`)
+        .in('status', ['pending', 'confirmed', 'checked_in']);
 
       if (updErr) {
         return NextResponse.json({ error: updErr.message }, { status: 500 });

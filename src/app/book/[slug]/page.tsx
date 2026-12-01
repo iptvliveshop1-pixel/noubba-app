@@ -270,28 +270,15 @@ export default function PublicBookingPage() {
 
       let barberData: any = null;
       if (isUUID) {
-        const { data } = await supabase.from('barbers').select('*').eq('id', rawSlug).maybeSingle();
+        const { data } = await supabase.from('barbers').select('id, shop_name, owner_phone, location, profile_image_url, working_hours, slug, currency, country_code, slot_interval_minutes, booking_enabled, queue_enabled, is_active, approval_status').eq('id', rawSlug).maybeSingle();
         barberData = data;
       } else {
         const { data: bySlug } = await supabase
           .from('barbers')
-          .select('*')
-          .ilike('slug', rawSlug)
+          .select('id, shop_name, owner_phone, location, profile_image_url, working_hours, slug, currency, country_code, slot_interval_minutes, booking_enabled, queue_enabled, is_active, approval_status')
+          .eq('slug', rawSlug.toLowerCase())
           .maybeSingle();
         barberData = bySlug;
-
-        if (!barberData) {
-          const target = toSlug(rawSlug);
-          const { data: approved } = await supabase
-            .from('barbers')
-            .select('*')
-            .eq('approval_status', 'approved');
-          if (approved) {
-            barberData = approved.find(
-              (b) => toSlug(b.slug || '') === target || toSlug(b.shop_name || '') === target
-            );
-          }
-        }
       }
 
       if (
