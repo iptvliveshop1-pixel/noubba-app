@@ -135,18 +135,27 @@ export default function SalonScreenView() {
     if (staffData) setStaffList(staffData);
 
     // 3. Fetch Waiting & In-Chair Queue
-    const { data: queueData } = await supabase
+    const { data: queueData, error: queueError } = await supabase
       .from('queue')
       .select(`
-        *,
-        staff (id, name),
+        id,
+        barber_id,
+        staff_id,
+        customer_name,
+        status,
+        joined_at,
+        total_estimated_time,
         queue_services (
           services (service_name, duration_minutes)
         )
       `)
       .eq('barber_id', resolvedBarberId)
-      .in('status', ['waiting', 'in_chair', 'serving'])
+      .eq('status', 'waiting')
       .order('joined_at', { ascending: true });
+
+    if (queueError) {
+      console.error('TV screen queue error:', queueError);
+    }
 
     if (queueData) {
       setQueue(queueData);
