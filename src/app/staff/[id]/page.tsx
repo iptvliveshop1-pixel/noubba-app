@@ -7,7 +7,7 @@ import StaffAppointmentsPanel from '@/components/StaffAppointmentsPanel';
 import { 
   User, MessageCircle, Scissors, Check, UserX, Snowflake, 
   Timer, Bell, CheckCircle2, ChevronLeft, LogOut, Loader2, UserPlus, X, Circle, Volume2, VolumeX
-, Globe } from 'lucide-react';
+, Globe , Calendar } from 'lucide-react';
 
 type Customer = {
   id: string;
@@ -440,10 +440,10 @@ export default function StaffPortal() {
         <div className="max-w-md w-full mx-auto text-center space-y-10 relative z-10">
           <div>
             <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-gradient-to-br from-amber-400 to-orange-500 mb-6 shadow-lg shadow-amber-500/20">
-               <Scissors className="w-8 h-8 text-slate-900" />
+               <Calendar className="w-8 h-8 text-slate-900" />
             </div>
             <h1 className="text-4xl font-black text-white tracking-tight">{shopName || 'Chargement...'}</h1>
-            <p className="text-slate-400 font-medium text-base mt-2">Portail Staff • Sélectionnez votre profil</p>
+            <p className="text-slate-400 font-medium text-base mt-2">{lang === 'fr' ? 'Portail \u00c9quipe \u2022 S\u00e9lectionnez votre profil' : 'Team Portal \u2022 Select your profile'}</p>
           </div>
           
           <div className="grid grid-cols-2 gap-4">
@@ -614,7 +614,7 @@ export default function StaffPortal() {
 
         {queue.length === 0 ? (
           <div className="py-16 text-center text-slate-400 font-medium text-sm space-y-3">
-            <div className="w-12 h-12 bg-slate-200 text-slate-400 rounded-2xl flex items-center justify-center mx-auto shadow-inner"><Scissors className="w-5 h-5" /></div>
+            <div className="w-12 h-12 bg-slate-200 text-slate-400 rounded-2xl flex items-center justify-center mx-auto shadow-inner"><Calendar className="w-5 h-5" /></div>
             <p>{lang === 'fr' ? "Aucun client dans votre file d'attente." : 'No walk-in clients in your queue.'}</p>
           </div>
         ) : (
@@ -627,10 +627,10 @@ export default function StaffPortal() {
               if (index === 0) {
                 return (
                   <div key={customer.id} className="p-5 rounded-[1.75rem] bg-slate-900 text-white shadow-xl relative overflow-hidden">
-                    <div className="absolute -right-8 -bottom-8 opacity-[0.04] pointer-events-none"><Scissors className="w-40 h-40" /></div>
+                    <div className="absolute -right-8 -bottom-8 opacity-[0.04] pointer-events-none"><Calendar className="w-40 h-40" /></div>
                     <div className="flex justify-between items-start relative z-10">
                       <div className="flex items-center gap-3">
-                        <div className="w-10 h-10 bg-amber-500 rounded-xl flex items-center justify-center shrink-0"><Scissors className="w-5 h-5 text-slate-900" /></div>
+                        <div className="w-10 h-10 bg-amber-500 rounded-xl flex items-center justify-center shrink-0"><Calendar className="w-5 h-5 text-slate-900" /></div>
                         <div>
                           <span className="text-amber-400 font-bold text-[10px] uppercase tracking-widest block">Sur votre fauteuil</span>
                           <h3 className="text-xl font-black text-white capitalize leading-tight">{customer.customer_name}</h3>

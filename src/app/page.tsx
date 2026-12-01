@@ -269,61 +269,6 @@ export default function Home() {
           <p className="text-slate-400 font-medium text-sm mb-8">{t.pwaSub}</p>
 
           <div className="flex flex-col gap-4">
-
-            <Link
-              href="/login"
-              className="w-full h-16 bg-white/10 hover:bg-white/15 active:scale-[0.98] text-white font-bold rounded-2xl transition-all border border-white/10 flex items-center justify-center gap-3 text-base"
-            >
-              <Store className="w-5 h-5 text-amber-400" /> {t.businessSpace}
-            </Link>
-          </div>
-        </div>
-
-        <div className="relative z-10 text-center pb-4 text-xs text-slate-500">
-          © {new Date().getFullYear()} Noubba • {t.footerText}
-        </div>
-      </div>
-    );
-  }
-
-  return (
-    <div className="min-h-[100dvh] bg-slate-50 font-sans selection:bg-amber-200 relative">
-      {/* FLOATING WHATSAPP SUPPORT BUTTON */}
-      <a
-        href={supportWhatsAppUrl}
-        target="_blank"
-        rel="noopener noreferrer"
-        className="fixed bottom-6 right-6 w-14 h-14 bg-[#25D366] text-white rounded-full flex items-center justify-center shadow-lg shadow-[#25D366]/40 hover:scale-110 transition-transform z-50"
-        title="WhatsApp"
-      >
-        <MessageCircle className="w-7 h-7" />
-      </a>
-
-      {/* NAVBAR */}
-      <nav className="absolute top-0 w-full px-4 sm:px-6 py-5 sm:py-6 flex justify-between items-center z-50 max-w-7xl mx-auto left-0 right-0 gap-2">
-        <div className="flex items-center gap-2 shrink-0">
-          <div className="w-8 h-8 sm:w-10 sm:h-10 bg-gradient-to-br from-amber-400 to-amber-600 rounded-xl flex items-center justify-center shadow-lg shadow-amber-500/20 shrink-0">
-            <Calendar className="w-4 h-4 sm:w-5 sm:h-5 text-slate-900" />
-          </div>
-          <span className="font-black text-xl sm:text-2xl text-white tracking-tight">Noubba</span>
-        </div>
-
-        <div className="flex items-center gap-2 sm:gap-4 shrink-0">
-          <button
-            onClick={toggleLanguage}
-            className="px-3 py-1.5 rounded-full bg-white/10 hover:bg-white/20 border border-white/20 text-white text-xs font-bold backdrop-blur-md transition-all flex items-center gap-1.5"
-            title="Switch language"
-          >
-            <Globe className="w-3.5 h-3.5 text-amber-400" />
-            <span className="font-mono uppercase">{lang === 'fr' ? 'EN 🇬🇧' : 'FR 🇫🇷'}</span>
-          </button>
-
-          <Link
-            href="/client/dashboard"
-            className="hidden sm:inline text-slate-300 hover:text-white font-bold text-xs sm:text-sm transition-colors whitespace-nowrap"
-          >
-            {t.clientSpace}
-          </Link>
           <Link
             href="/login"
             className="px-4 py-2 sm:px-6 sm:py-2.5 text-xs sm:text-sm font-bold text-slate-900 bg-white hover:bg-slate-100 rounded-full transition-all shadow-lg active:scale-95 shrink-0"
