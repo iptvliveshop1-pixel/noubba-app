@@ -484,6 +484,18 @@ export default function PublicBookingPage() {
         toast.error(t.errSlotTaken);
         setStep(2);
         fetchDayAppointments();
+      } else if (error.message?.includes('CUSTOMER_BLOCKED_NOSHOW')) {
+        toast.error(
+          lang === 'fr'
+            ? 'R?servation bloqu?e suite ? plusieurs absences. Contactez-nous sur WhatsApp.'
+            : 'Online booking is restricted after missed appointments. Please message us on WhatsApp.'
+        );
+      } else if (error.message?.includes('TOO_MANY_ACTIVE_BOOKINGS')) {
+        toast.error(
+          lang === 'fr'
+            ? 'Vous avez d?j? 2 rendez-vous actifs dans cet ?tablissement.'
+            : 'You already have 2 active upcoming bookings at this business.'
+        );
       } else {
         toast.error(t.errGeneric);
       }
