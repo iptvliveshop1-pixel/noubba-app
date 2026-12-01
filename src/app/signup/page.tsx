@@ -115,6 +115,7 @@ export default function Signup() {
             approval_status: 'approved',
             is_active: true,
             booking_enabled: true,
+            currency: lang === 'en' ? 'USD' : 'DH',
           },
         ])
         .select()
@@ -127,7 +128,7 @@ export default function Signup() {
           {
             barber_id: barberData.id,
             name: ownerName.trim() || t.defaultStaff,
-            access_pin: '1234',
+            access_pin: String(Math.floor(1000 + Math.random() * 9000)),
             is_available: true,
           },
         ]);

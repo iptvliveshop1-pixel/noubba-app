@@ -371,7 +371,7 @@ export default function Dashboard() {
     const { data: sData } = await supabase.from('services').select('*').eq('barber_id', bId).order('created_at', { ascending: true });
     if (sData) setServices(sData);
 
-    const { data: stData } = await supabase.from('staff').select('*').eq('barber_id', bId).order('created_at', { ascending: true });
+    const { data: stData } = await supabase.from('staff').select('id, barber_id, name, is_available, created_at').eq('barber_id', bId).order('created_at', { ascending: true });
     if (stData) {
       setStaff(stData);
       staffRef.current = stData;
@@ -551,7 +551,7 @@ export default function Dashboard() {
       name: newStaffName,
       access_pin: newStaffPin,
       is_available: true
-    }]).select();
+    }]).select('id, barber_id, name, is_available, created_at');
 
     if (!error && data) {
       setStaff(prev => [...prev, data[0]]);
@@ -591,7 +591,7 @@ export default function Dashboard() {
       name: ownerName.trim() || 'Primary Staff',
       access_pin: '1234',
       is_available: true
-    }]).select();
+    }]).select('id, barber_id, name, is_available, created_at');
 
     if (!error && data) {
       setStaff(prev => [...prev, data[0]]);
