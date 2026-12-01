@@ -1085,12 +1085,26 @@ export default function PublicBookingPage() {
           </div>
 
           {barber.queue_enabled && (
-            <div className="pt-2 text-center border-t border-slate-100">
+            <div className="pt-3 border-t border-slate-100">
               <Link
                 href={`/q/${barber.id}`}
-                className="text-xs font-bold text-slate-500 hover:text-slate-900 underline underline-offset-4"
+                className="w-full p-3.5 rounded-2xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 flex items-center justify-between gap-3 transition-all group active:scale-[0.98]"
               >
-                {t.walkInLink}
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <span className="relative flex h-2.5 w-2.5 shrink-0">
+                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
+                    <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500" />
+                  </span>
+                  <div className="text-left min-w-0">
+                    <div className="text-[11px] font-bold text-emerald-700 leading-tight">
+                      {lang === 'fr' ? 'D?j? sur place ?' : 'Already here right now?'}
+                    </div>
+                    <div className="text-xs font-black text-slate-950 truncate">
+                      {lang === 'fr' ? "Rejoindre la file en direct" : 'Join Live Walk-In Queue'}
+                    </div>
+                  </div>
+                </div>
+                <ArrowRight className="w-4 h-4 text-emerald-700 shrink-0 group-hover:translate-x-0.5 transition-transform" />
               </Link>
             </div>
           )}
