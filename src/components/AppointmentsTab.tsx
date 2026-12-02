@@ -1008,7 +1008,24 @@ export default function AppointmentsTab({
                         </div>
                       )}
 
+                      {isBlocked && (
+
+
+                        <div className="text-xs text-slate-500 font-semibold mt-0.5">
+
+
+                          {appt.staff?.name || (lang === 'fr' ? 'Tout l\u2019\u00e9tablissement' : 'All Staff / Shop-wide')}
+
+
+                        </div>
+
+
+                      )}
+
+
                       {!isBlocked && (
+
+
                         <div className="text-xs text-slate-600 font-medium mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5">
                           <span>{appt.services?.service_name || '—'}</span>
                           <span>•</span>
