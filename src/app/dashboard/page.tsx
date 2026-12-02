@@ -605,6 +605,26 @@ export default function Dashboard() {
     }
   };
 
+  const handleResetStaffPin = async (id: string, name: string) => {
+    const nextPin = window.prompt(
+      lang === 'fr'
+        ? `Nouveau code PIN (4 chiffres) pour ${name} :`
+        : `Enter new 4-digit PIN for ${name}:`
+    );
+    if (!nextPin) return;
+    const clean = nextPin.replace(/\D/g, '');
+    if (clean.length !== 4) {
+      toast.error(lang === 'fr' ? 'Le PIN doit contenir 4 chiffres.' : 'PIN must be exactly 4 digits.');
+      return;
+    }
+    const { error } = await supabase.from('staff').update({ access_pin: clean }).eq('id', id);
+    if (error) {
+      toast.error(lang === 'fr' ? 'Erreur de mise \u00e0 jour du PIN.' : 'Failed to update PIN.');
+    } else {
+      toast.success(lang === 'fr' ? `PIN mis \u00e0 jour pour ${name} !` : `PIN updated for ${name}!`);
+    }
+  };
+
   const handleDeleteStaff = async (id: string) => {
     const confirm = window.confirm("Supprimer ce membre de l'équipe ?");
     if (!confirm) return;
@@ -1192,14 +1212,14 @@ export default function Dashboard() {
                               </div>
                               <div>
                                 <h3 className="text-lg font-black text-slate-900 leading-tight">{lang === 'fr' ? 'Poste : ' : 'Station: '}{member.name}</h3>
-                                <p className="text-xs font-bold text-slate-400">{memberQueue.length} en attente</p>
+                                <p className="text-xs font-bold text-slate-400">{memberQueue.length} {lang === 'fr' ? 'en attente' : 'waiting'}</p>
                               </div>
                             </div>
                           </div>
 
                           {memberQueue.length === 0 ? (
                             <div className="py-6 text-center text-slate-400 text-sm font-medium">
-                              Fauteuil libre
+                              {lang === 'fr' ? 'Poste libre' : 'Available'}
                             </div>
                           ) : (
                             <div className="space-y-3">
@@ -1214,15 +1234,15 @@ export default function Dashboard() {
                                   return (
                                     <div key={customer.id} className="p-5 rounded-[1.5rem] bg-slate-900 text-white shadow-lg border border-slate-800 relative overflow-hidden transition-all">
                                       <div className="absolute -right-8 -bottom-8 opacity-[0.05] pointer-events-none">
-                                        <Scissors className="w-40 h-40" />
+                                        <Calendar className="w-40 h-40" />
                                       </div>
                                       <div className="flex justify-between items-start relative z-10">
                                         <div className="flex items-center gap-3">
                                           <div className="w-10 h-10 bg-amber-500 rounded-xl flex items-center justify-center shrink-0 shadow-lg shadow-amber-500/20">
-                                            <Scissors className="w-5 h-5 text-slate-900 animate-pulse" />
+                                            <Calendar className="w-5 h-5 text-slate-900 animate-pulse" />
                                           </div>
                                           <div>
-                                            <span className="text-amber-400 font-bold text-[10px] uppercase tracking-widest block">Sur le fauteuil</span>
+                                            <span className="text-amber-400 font-bold text-[10px] uppercase tracking-widest block">{lang === 'fr' ? 'En cours' : 'Now Serving'}</span>
                                             <h3 className="text-lg font-black text-white capitalize leading-tight">{displayName}</h3>
                                             <div className="flex items-center gap-1 mt-0.5">
                                               {displayPhone === 'Sur place' ? (
@@ -1253,7 +1273,7 @@ export default function Dashboard() {
 
                                       <div className="flex gap-2 w-full mt-4 relative z-10">
                                         <button onClick={() => handleComplete(customer.id)} className="flex-1 h-12 bg-emerald-500 hover:bg-emerald-400 text-white font-black rounded-xl transition-all active:scale-[0.98] text-sm flex items-center justify-center gap-2 shadow-lg shadow-emerald-500/20">
-                                          <Check className="w-4 h-4" /> Terminer 
+                                          <Check className="w-4 h-4" /> {lang === 'fr' ? 'Terminer' : 'Complete'} 
                                         </button>
                                         <button onClick={() => handleFreeze(customer.id)} className="w-12 h-12 bg-white/10 hover:bg-white/20 text-slate-300 rounded-xl transition-all active:scale-[0.98] flex items-center justify-center shrink-0 border border-white/10">
                                           <UserX className="w-4 h-4" />
@@ -1292,7 +1312,7 @@ export default function Dashboard() {
                                             
                                             {isConfirmed && (
                                               <span className="flex items-center text-[9px] font-bold text-emerald-700 bg-emerald-100 px-1.5 py-0.5 rounded-full">
-                                                <CheckCircle2 className="w-2.5 h-2.5 mr-0.5" /> En route
+                                                <CheckCircle2 className="w-2.5 h-2.5 mr-0.5" /> {lang === 'fr' ? 'En route' : 'Confirmed'}
                                               </span>
                                             )}
                                             {isAlerted && !isConfirmed && (
@@ -1385,7 +1405,7 @@ export default function Dashboard() {
                       {unassignedQueue.map(customer => (
                          <div key={customer.id} className="bg-white p-3 rounded-2xl flex justify-between items-center shadow-sm">
                             <span className="font-bold">{customer.customers?.full_name || customer.customer_name}</span>
-                            <button onClick={() => handleComplete(customer.id)} className="px-3 py-1.5 bg-slate-900 text-white text-xs font-bold rounded-lg">Terminer</button>
+                            <button onClick={() => handleComplete(customer.id)} className="px-3 py-1.5 bg-slate-900 text-white text-xs font-bold rounded-lg">{lang === 'fr' ? 'Terminer' : 'Complete'}</button>
                          </div>
                       ))}
                     </div>
@@ -1710,7 +1730,7 @@ export default function Dashboard() {
 
             <div className="bg-white p-5 rounded-3xl shadow-sm border border-slate-100 mb-6">
               <div className="flex items-center gap-2 mb-4">
-                <Scissors className="w-5 h-5 text-amber-500" />
+                <Calendar className="w-5 h-5 text-amber-500" />
                 <h4 className="text-lg font-black text-slate-900">{lang === 'fr' ? 'Prestations & Tarifs' : 'Services & Pricing'}</h4>
               </div>
               
@@ -1752,7 +1772,7 @@ export default function Dashboard() {
                         <img src={service.image_url} className="w-10 h-10 rounded-lg object-cover shrink-0 border border-slate-200" alt="" />
                       ) : (
                         <div className="w-10 h-10 bg-white rounded-lg flex items-center justify-center shrink-0 border border-slate-200">
-                          <Scissors className="w-4 h-4 text-slate-300" />
+                          <Calendar className="w-4 h-4 text-slate-300" />
                         </div>
                       )}
                       <div>
@@ -1804,6 +1824,13 @@ export default function Dashboard() {
                     <div className="flex gap-2">
                       <button onClick={() => handleToggleStaffAvailability(member.id, member.is_available)} className={`w-8 h-8 rounded-lg flex items-center justify-center transition-colors ${member.is_available ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-200 text-slate-500'}`}>
                         {member.is_available ? <ToggleRight className="w-4 h-4" /> : <ToggleLeft className="w-4 h-4" />}
+                      </button>
+                      <button
+                        onClick={() => handleResetStaffPin(member.id, member.name)}
+                        title={lang === 'fr' ? 'Changer le PIN' : 'Reset PIN'}
+                        className="w-8 h-8 bg-amber-50 text-amber-600 hover:bg-amber-100 rounded-lg flex items-center justify-center transition-colors"
+                      >
+                        <KeyRound className="w-3.5 h-3.5" />
                       </button>
                       <button onClick={() => handleDeleteStaff(member.id)} className="w-8 h-8 bg-red-50 text-red-500 hover:bg-red-100 rounded-lg flex items-center justify-center transition-colors">
                         <Trash2 className="w-3 h-3" />
