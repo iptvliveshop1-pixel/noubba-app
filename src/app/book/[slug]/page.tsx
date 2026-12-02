@@ -404,11 +404,7 @@ export default function PublicBookingPage() {
       });
 
       let isBlocked = false;
-      if (selectedStaffId) {
-        isBlocked = overlapping.some(
-          (a) => a.staff_id === null || a.staff_id === selectedStaffId
-        );
-      } else if (staffMembers.length > 1) {
+      if (staffMembers.length > 1) {
         const hasShopWide = overlapping.some((a) => a.staff_id === null);
         const busyStaffIds = new Set(overlapping.map((a) => a.staff_id).filter(Boolean));
         isBlocked = hasShopWide || busyStaffIds.size >= totalStaff;
@@ -434,6 +430,30 @@ export default function PublicBookingPage() {
     });
     return { morning, afternoon, evening };
   }, [availableSlots.slots]);
+
+  const freeStaffForSelectedSlot = useMemo(() => {
+    if (!selectedSlot) return staffMembers;
+    const start = timeToMinutes(selectedSlot);
+    const duration = Math.max(5, Number(selectedService?.duration_minutes || 30));
+    const end = start + duration;
+    const busyIds = new Set(
+      bookedAppointments
+        .filter((a) => {
+          const aStart = timeToMinutes(String(a.start_time).slice(0, 5));
+          const aEnd = timeToMinutes(String(a.end_time).slice(0, 5));
+          return aStart < end && aEnd > start;
+        })
+        .map((a) => a.staff_id)
+        .filter(Boolean)
+    );
+    return staffMembers.filter((st) => !busyIds.has(st.id));
+  }, [selectedSlot, selectedService, bookedAppointments, staffMembers]);
+
+  useEffect(() => {
+    if (selectedStaffId && !freeStaffForSelectedSlot.some((st) => st.id === selectedStaffId)) {
+      setSelectedStaffId(null);
+    }
+  }, [freeStaffForSelectedSlot, selectedStaffId]);
 
   useEffect(() => {
     if (selectedSlot && !availableSlots.slots.includes(selectedSlot)) {
@@ -810,42 +830,6 @@ export default function PublicBookingPage() {
                 </div>
               </div>
 
-              {staffMembers.length > 0 && (
-                <div className="pt-4 border-t border-slate-100">
-                  <h3 className="text-sm font-black text-slate-900 mb-3 flex items-center gap-2">
-                    <User className="w-4 h-4 text-amber-500" />
-                    {t.chooseStaff}
-                  </h3>
-                  <div className="flex flex-wrap gap-2">
-                    <button
-                      type="button"
-                      onClick={() => setSelectedStaffId(null)}
-                      className={`px-4 py-2.5 rounded-xl text-xs font-bold border transition-all ${
-                        selectedStaffId === null
-                          ? 'bg-slate-950 text-white border-slate-950 shadow-sm'
-                          : 'bg-slate-50 text-slate-700 border-slate-200 hover:border-slate-400'
-                      }`}
-                    >
-                      {t.firstAvailable}
-                    </button>
-                    {staffMembers.map((st) => (
-                      <button
-                        type="button"
-                        key={st.id}
-                        onClick={() => setSelectedStaffId(st.id)}
-                        className={`px-4 py-2.5 rounded-xl text-xs font-bold border transition-all ${
-                          selectedStaffId === st.id
-                            ? 'bg-slate-950 text-white border-slate-950 shadow-sm'
-                            : 'bg-slate-50 text-slate-700 border-slate-200 hover:border-slate-400'
-                        }`}
-                      >
-                        {st.name}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              )}
-
               <div className="hidden lg:flex justify-end pt-2">
                 <button
                   type="button"
@@ -970,6 +954,44 @@ export default function PublicBookingPage() {
                   </div>
                 )}
               </div>
+
+              {selectedSlot && freeStaffForSelectedSlot.length > 0 && (
+                <div className="pt-4 border-t border-slate-100">
+                  <h3 className="text-sm font-black text-slate-900 mb-3 flex items-center gap-2">
+                    <User className="w-4 h-4 text-amber-500" />
+                    {lang === 'fr'
+                      ? `Disponible \u00e0 ${selectedSlot} (optionnel)`
+                      : `Available at ${selectedSlot} (optional)`}
+                  </h3>
+                  <div className="flex flex-wrap gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setSelectedStaffId(null)}
+                      className={`px-4 py-2.5 rounded-xl text-xs font-bold border transition-all ${
+                        selectedStaffId === null
+                          ? 'bg-slate-950 text-white border-slate-950 shadow-sm'
+                          : 'bg-slate-50 text-slate-700 border-slate-200 hover:border-slate-400'
+                      }`}
+                    >
+                      {t.firstAvailable}
+                    </button>
+                    {freeStaffForSelectedSlot.map((st) => (
+                      <button
+                        type="button"
+                        key={st.id}
+                        onClick={() => setSelectedStaffId(st.id)}
+                        className={`px-4 py-2.5 rounded-xl text-xs font-bold border transition-all ${
+                          selectedStaffId === st.id
+                            ? 'bg-slate-950 text-white border-slate-950 shadow-sm'
+                            : 'bg-slate-50 text-slate-700 border-slate-200 hover:border-slate-400'
+                        }`}
+                      >
+                        {st.name}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
 
               <div className="hidden lg:flex justify-end pt-2">
                 <button
