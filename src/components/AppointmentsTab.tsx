@@ -232,6 +232,7 @@ export default function AppointmentsTab({
   const [isSavingSettings, setIsSavingSettings] = useState(false);
   const [copiedLink, setCopiedLink] = useState(false);
   const [hasSharedLink, setHasSharedLink] = useState(false);
+  const [settingsLoaded, setSettingsLoaded] = useState(false);
 
   const [busyId, setBusyId] = useState<string | null>(null);
   const [rescheduleAppt, setRescheduleAppt] = useState<any | null>(null);
@@ -312,6 +313,7 @@ export default function AppointmentsTab({
       setLocalQueueEnabled(qVal);
       if (onQueueEnabledChange) onQueueEnabledChange(qVal);
     }
+    setSettingsLoaded(true);
   }, [barberId, onQueueEnabledChange]);
 
   const fetchAppointments = useCallback(async () => {
@@ -552,7 +554,7 @@ export default function AppointmentsTab({
   const step1Done = services.length > 0;
   const step2Done = Boolean(ownerPhone.trim());
   const step3Done = hasSharedLink;
-  const showQuickSetup = !(step1Done && step2Done && step3Done);
+  const showQuickSetup = settingsLoaded && !(step1Done && step2Done && step3Done);
 
   const statusBadge = (status: string) => {
     switch (status) {
