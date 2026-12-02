@@ -329,7 +329,8 @@ export default function Dashboard() {
           services (service_name, duration_minutes, price_dh)
         )
       `) 
-      .eq('barber_id', bId) 
+      .eq('barber_id', bId)
+      .gte('joined_at', new Date(Date.now() - 16 * 60 * 60 * 1000).toISOString()) // sixteenHoursAgo
       .in('status', ['waiting', 'frozen'])
       .order('joined_at', { ascending: true }); 
 

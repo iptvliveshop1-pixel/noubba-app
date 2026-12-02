@@ -150,6 +150,7 @@ export default function SalonScreenView() {
         )
       `)
       .eq('barber_id', resolvedBarberId)
+      .gte('joined_at', new Date(Date.now() - 16 * 60 * 60 * 1000).toISOString()) // sixteenHoursAgo
       .eq('status', 'waiting')
       .order('joined_at', { ascending: true });
 
