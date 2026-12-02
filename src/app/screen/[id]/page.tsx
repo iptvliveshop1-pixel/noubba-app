@@ -199,7 +199,12 @@ export default function SalonScreenView() {
       })
       .subscribe();
 
+    const screenSyncInterval = setInterval(() => {
+      fetchScreenData();
+    }, 5000);
+
     return () => {
+      clearInterval(screenSyncInterval);
       supabase.removeChannel(channel);
     };
   }, [shopId, soundEnabled]);
